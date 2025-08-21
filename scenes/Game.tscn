@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ca5ld34gftuhl"]
+
+[ext_resource type="Script" uid="uid://bdyym2dy4feyp" path="res://autoload/Game.gd" id="1_ibkli"]
+
+[node name="GameRoot" type="Node"]
+script = ExtResource("1_ibkli")
