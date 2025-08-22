@@ -1,0 +1,13 @@
+{
+    "id": "spell_poison",
+    "type": "spell",
+    "name": "中毒",
+    "play": [
+      {
+        "op": "attach_status",
+        "status_id": "status_poison",
+        "target": { "relation": "enemy" },
+        "props": { "damage": 1 }
+      }
+    ]
+}
