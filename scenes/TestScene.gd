@@ -31,7 +31,7 @@ func _on_test_match_creation() -> void:
 	# 創建測試對戰（使用 Match + Mode3v3）
 	var event_bus = preload("res://core/event_bus.gd").new()
 	var decision_broker = preload("res://core/decision_broker.gd").new()
-	test_match = preload("res://domain/match.gd").new(event_bus, decision_broker)
+	test_match = preload("res://domain/core/match.gd").new(event_bus, decision_broker)
 	
 	# 注入 3v3 模式
 	var mode_3v3 = preload("res://domain/modes/mode_3v3.gd").new()
