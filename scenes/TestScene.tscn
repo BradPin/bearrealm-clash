@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3 uid="uid://bqxvh8yqxqxqx"]
+
+[ext_resource type="Script" uid="uid://dq6x1k0s2hnid" path="res://scenes/TestScene.gd" id="1_0x0x0"]
+
+[node name="TestScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0x0x0")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "MVP1 測試場景 - 3v3團隊對戰框架"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="TestButtons" type="VBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="TestMatchCreation" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "測試對戰創建"
+
+[node name="TestTeamAssignment" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "測試陣營分配"
+
+[node name="TestPlayerInitialization" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "測試玩家初始化"
+
+[node name="TestTurnSystem" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "測試回合系統"
+
+[node name="DumpAllCards" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "列印所有玩家卡片區域"
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="Output" type="TextEdit" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "測試輸出將顯示在這裡..."
+editable = false

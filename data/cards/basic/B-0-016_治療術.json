@@ -1,0 +1,16 @@
+{
+	"card_set": "BASIC",
+	"card_code": "B-0-016",
+	"number": 16,
+	"name": "治療術",
+	"type": "SPELL",
+	"element": "WIND",
+	"abilities": [
+		{
+			"id": "ability_016_1",
+			"text": "{{spell_action}} 目標+2**治療**。"
+		}
+	],
+	"can_counter": false,
+	"source_row_index": 15
+}

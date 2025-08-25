@@ -1,0 +1,16 @@
+{
+  "card_set": "BASIC",
+  "card_code": "B-0-015",
+  "number": 15,
+  "name": "施毒術",
+  "type": "SPELL",
+  "element": "DARK",
+  "abilities": [
+    {
+      "id": "ability_015_1",
+      "text": "{{spell_action}} 目標+1**中毒**。"
+    }
+  ],
+  "can_counter": false,
+  "source_row_index": 14
+}

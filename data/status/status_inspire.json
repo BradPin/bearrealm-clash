@@ -1,0 +1,22 @@
+{
+	"id": "status_inspire",
+	"name": "鼓舞",
+	"polarity": "positive",
+	"text": "每2層鼓舞，使你攻擊造成的傷害+1。",
+	"triggers": [
+		{
+			"on": "Damage:Modify",
+			"if": {
+				"source_is_owner": true,
+				"action": "attack"
+			},
+			"effect": [
+				{
+					"op": "modify_damage_plus_per_n",
+					"n": 2,
+					"plus": 1
+				}
+			]
+		}
+	]
+}

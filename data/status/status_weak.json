@@ -1,0 +1,23 @@
+{
+  "id": "status_weak",
+  "name": "虛弱",
+  "polarity": "negative",
+  "text": "回合結束後，依照虛弱層數棄置手牌。",
+  "triggers": [
+    {
+      "on": "PhaseEnded",
+      "if": {
+        "phase": "END",
+        "owner_turn": true
+      },
+      "effect": [
+        {
+          "op": "discard_random",
+          "count": {
+            "var": "stacks"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -24,15 +24,15 @@ func subscribe(evt: StringName, cb: Callable) -> void:
 func emit(evt: StringName, payload := {}) -> void:
 	# Emit the signal if it exists
 	match evt:
-		&"PhaseStarted":
+		"PhaseStarted":
 			PhaseStarted.emit(payload.get("phase"), payload.get("player_id"))
-		&"PhaseEnded":
+		"PhaseEnded":
 			PhaseEnded.emit(payload.get("phase"), payload.get("player_id"))
-		&"RequestActions":
+		"RequestActions":
 			RequestActions.emit(payload.get("player_id"))
-		&"ActionsCompleted":
+		"ActionsCompleted":
 			ActionsCompleted.emit(payload.get("player_id"))
-		&"Card:Played":
+		"Card:Played":
 			CardPlayed.emit(payload.get("player_id"), payload.get("card_id"))
 	
 	# Also call callbacks for backward compatibility
@@ -66,12 +66,12 @@ func wait_for_signal_with_timeout(signal_name: StringName, timeout: float = 30.0
 	timer.start()
 	
 	# 等待信號或超時
-	if signal_name == &"ActionsCompleted":
+	if signal_name == "ActionsCompleted":
 		# 使用 Godot 4 的 wait_for_signal 方法
 		result = await ActionsCompleted
-	elif signal_name == &"PhaseStarted":
+	elif signal_name == "PhaseStarted":
 		result = await PhaseStarted
-	elif signal_name == &"PhaseEnded":
+	elif signal_name == "PhaseEnded":
 		result = await PhaseEnded
 	
 	# 檢查是否超時
@@ -82,7 +82,7 @@ func wait_for_signal_with_timeout(signal_name: StringName, timeout: float = 30.0
 	timer.queue_free()
 	
 	if timeout_occurred:
-		emit_signal("ActionTimeout", get_current_player_id(), signal_name)
+		ActionTimeout.emit(get_current_player_id(), signal_name)
 		return null
 	
 	return result

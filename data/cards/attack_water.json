@@ -1,7 +1,0 @@
-{
-    "id": "attack_water",
-    "type": "attack",
-    "name": "水之斬",
-    "element": "water",
-    "base_damage": 2
-  }

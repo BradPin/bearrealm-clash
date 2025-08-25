@@ -1,0 +1,26 @@
+{
+  "id": "status_poison",
+  "name": "中毒",
+  "polarity": "negative",
+  "text": "準備階段時，每有1層**中毒**，就必須多抽一張卡。",
+  "triggers": [
+    {
+      "on": "PhaseStarted",
+      "if": {
+        "phase": "START",
+        "owner_turn": true
+      },
+      "effect": [
+        {
+          "op": "draw_cards",
+          "target": {
+            "self": true
+          },
+          "count": {
+            "var": "stacks"
+          }
+        }
+      ]
+    }
+  ]
+}

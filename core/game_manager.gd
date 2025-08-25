@@ -114,13 +114,15 @@ func start_new_match(match_data: Dictionary) -> void:
 	match_instance = Match.new(get_node("/root/EventBus"), get_node("/root/DecisionBroker"))
 	add_child(match_instance)
 	
-	# 初始化對戰
-	match_instance.bootstrap_minimal()
+	# 初始化3v3對戰
+	match_instance.create_players_for_3v3()
+	match_instance.assign_teams_3v3()
+	match_instance.initialize_players_basic_decks()
 	
 	change_game_state(GameState.IN_GAME)
 	is_match_running = true
 	emit_signal("match_started", match_data)
-	print("New match started")
+	print("New 3v3 match started")
 
 # 結束對戰
 func end_match(result: Dictionary) -> void:

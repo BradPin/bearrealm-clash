@@ -1,0 +1,38 @@
+{
+  "card_set": "BASIC",
+  "card_code": "B-0-010",
+  "number": 10,
+  "name": "暗滅",
+  "type": "ATTACK",
+  "element": "DARK",
+  "base_damage": 4,
+  "abilities": [
+    {
+      "id": "atk_010",
+      "text": "{{attack_action}} ((抽1張牌)) 對目標進行{{dark}}主動攻擊。",
+      "when": "on_play",
+      "cost": {
+        "consume": "ATTACK"
+      },
+      "target": {
+        "relation": "enemy",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "draw_cards",
+          "count": 1
+        },
+        {
+          "op": "attack",
+          "element": "DARK",
+          "amount": {
+            "var": "base_damage"
+          }
+        }
+      ]
+    }
+  ],
+  "can_counter": false,
+  "source_row_index": 9
+}

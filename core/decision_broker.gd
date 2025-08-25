@@ -2,14 +2,14 @@ extends Node
 class_name DecisionBroker
 
 signal decision_requested(id: String, kind: String, options: Array, meta: Dictionary)
-signal _answer(id: String, result: Variant)
+signal answer_received(id: String, result: Variant)
 
 
 func request(kind: String, options: Array, meta := {}) -> Variant:
 	var rid := "%d_%s" % [Time.get_ticks_msec(), kind]
-	emit_signal("decision_requested", rid, kind, options, meta)
+	decision_requested.emit(rid, kind, options, meta)
 	while true:
-		var a = await self._answer
+		var a = await answer_received
 		if a[0] == rid:
 			return a[1]
 	# This should never be reached, but satisfies the compiler
@@ -17,4 +17,4 @@ func request(kind: String, options: Array, meta := {}) -> Variant:
 
 
 func resolve(id: String, result: Variant) -> void:
-	emit_signal("_answer", id, result)
+	answer_received.emit(id, result)
