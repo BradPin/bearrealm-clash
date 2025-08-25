@@ -18,6 +18,10 @@ func _ready() -> void:
 	if $VBoxContainer/TestButtons.has_node("DumpAllCards"):
 		$VBoxContainer/TestButtons/DumpAllCards.pressed.connect(_on_dump_all_cards)
 	
+	# 添加ActionResource測試按鈕連接
+	if $VBoxContainer/TestButtons.has_node("TestActionResource"):
+		$VBoxContainer/TestButtons/TestActionResource.pressed.connect(_on_test_action_resource)
+	
 	log_output("測試場景已載入，準備開始測試3v3團隊對戰框架...")
 
 # 測試對戰創建
@@ -134,6 +138,49 @@ func _on_dump_all_cards() -> void:
 		log_output("  手牌(hand): " + str(player.hand.size()) + "張 - " + str(player.hand))
 		log_output("  棄牌堆(pile): " + str(player.pile.size()) + "張 - " + str(player.pile))
 		log_output("  前場(front): " + str(player.front.size()) + "張 - " + str(player.front))
+
+# 測試ActionResource系統
+func _on_test_action_resource() -> void:
+	log_output("\n=== 測試 ActionResource 系統 ===")
+	_test_action_resource_system()
+
+# 測試新的ActionResource系統
+func _test_action_resource_system() -> void:
+	log_output("\n=== 測試 ActionResource 系統 ===")
+	
+	# 創建行動資源
+	var action_resource = ActionResource.new()
+	
+	# 測試基本操作
+	log_output("初始狀態: " + action_resource.get_available_actions_description())
+	
+	# 添加基礎行動
+	action_resource.add_action(ActionResource.Type.ATTACK, 1)
+	action_resource.add_action(ActionResource.Type.SPELL, 1)
+	log_output("添加基礎行動後: " + action_resource.get_available_actions_description())
+	
+	# 添加靈活行動
+	action_resource.add_flexible_action([
+		ActionResource.Type.ATTACK,
+		ActionResource.Type.PREPARE
+	], 1)
+	log_output("添加靈活行動後: " + action_resource.get_available_actions_description())
+	
+	# 顯示資源陣列
+	log_output("資源陣列: " + str(action_resource.get_all_resources()))
+	
+	# 測試消耗
+	log_output("\n=== 測試消耗 ===")
+	
+	# 消耗攻擊行動
+	if action_resource.consume_action(ActionResource.Type.ATTACK, 1):
+		log_output("✅ 消耗攻擊行動成功")
+		log_output("消耗後: " + action_resource.get_available_actions_description())
+		log_output("資源陣列: " + str(action_resource.get_all_resources()))
+	else:
+		log_output("❌ 消耗攻擊行動失敗")
+	
+	log_output("\n✅ ActionResource 系統測試完成")
 
 # 輸出日誌
 func log_output(message: String) -> void:

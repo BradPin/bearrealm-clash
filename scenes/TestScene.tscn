@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://bqxvh8yqxqxqx"]
+[gd_scene load_steps=2 format=3 uid="uid://d0ipyw3hopmch"]
 
 [ext_resource type="Script" uid="uid://dq6x1k0s2hnid" path="res://scenes/TestScene.gd" id="1_0x0x0"]
 
@@ -53,6 +53,10 @@ text = "測試回合系統"
 [node name="DumpAllCards" type="Button" parent="VBoxContainer/TestButtons"]
 layout_mode = 2
 text = "列印所有玩家卡片區域"
+
+[node name="TestActionResource" type="Button" parent="VBoxContainer/TestButtons"]
+layout_mode = 2
+text = "測試ActionResource系統"
 
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
 layout_mode = 2

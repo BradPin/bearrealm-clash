@@ -27,67 +27,296 @@ func _init(
 
 
 func _do_actions(pid: int) -> void:
-	var done := false
-	while not done:
-		var options = _gather_options(pid)
-		var pick = await broker.request("choose_action", options, {"player_id": pid})
-		match pick:
-			"spell":
-				await _play_spell(pid)
-			"attack":
-				await _play_attack(pid)
-			_:
-				done = true
+	var actions_taken := 0 # 記錄已執行的行動數量
+	var player = game_match.players[pid]
+	var character = player.character # 假設Player有character屬性
+	
+	# 重置行動資源（每回合開始時）
+	character.reset_action_points()
+	
+	# 給予基礎行動資源（每回合1點）
+	character.add_action_points(ActionResource.Type.ATTACK, 1)
+	
+	while true:
+		# 從角色獲取可用行動
+		var available_actions = character.get_available_actions(player, card_db)
+		
+		# 過濾掉不可用的行動
+		var valid_actions = available_actions.filter(func(action):
+			return character.can_execute_action(action, player)
+		)
+		
+		if valid_actions.is_empty():
+			break
+		
+		# 讓玩家選擇行動
+		var action_choice = await _choose_action(valid_actions, pid)
+		if action_choice.is_empty():
+			break
+		
+		# 執行行動
+		await _execute_action(action_choice, player, character)
+		actions_taken += 1
+		
+		# 檢查是否還有行動資源
+		var action_description = character.get_action_points_description()
+		if action_description == "無可用行動":
+			break
 
 	# Signal that actions are completed
-	bus.emit(&"ActionsCompleted", {"player_id": pid})
+	bus.emit(&"ActionsCompleted", {"player_id": pid, "actions_taken": actions_taken})
 
 
-func _gather_options(pid: int) -> Array[String]:
-	var p = game_match.players[pid]
-	var opts: Array[String] = []
-	if p.hand.any(func(cid): return card_db.get_type(cid) == "spell"):
-		opts.append("spell")
-	if p.hand.any(func(cid): return card_db.get_type(cid) == "attack"):
-		opts.append("attack")
-	opts.append("end")
-	return opts
+# 讓玩家選擇行動
+func _choose_action(available_actions: Array[Dictionary], pid: int) -> Dictionary:
+	var action_names = []
+	for action in available_actions:
+		var source_text = ""
+		match action.get("source"):
+			"card":
+				source_text = "[卡牌] "
+			"character":
+				source_text = "[技能] "
+		
+		action_names.append(source_text + action.get("name"))
+	
+	var choice_index = await broker.request("choose_action", action_names, {"player_id": pid})
+	if choice_index >= 0 and choice_index < available_actions.size():
+		return available_actions[choice_index]
+	return {} # 返回空字典而不是null
 
 
-func _play_spell(pid: int) -> void:
-	var p = game_match.players[pid]
-	var spells = p.hand.filter(func(cid): return card_db.get_type(cid) == "spell")
-	if spells.is_empty():
+# 執行選擇的行動
+func _execute_action(action: Dictionary, player: Player, character) -> void:
+	var action_type = action.get("type")
+	
+	match action_type:
+		"card_action":
+			await _execute_card_action(action, player, character)
+		"prepare_action":
+			await _execute_prepare_action(action, player, character)
+		_:
+			# 特殊行動由角色自己處理
+			character.execute_action(action, player, game_match)
+
+
+# 執行卡牌行動
+func _execute_card_action(action: Dictionary, player: Player, character) -> void:
+	var card_id = action.get("card_id")
+	var ability = action.get("ability")
+	var card = action.get("card")
+	
+	# 根據卡牌類型執行不同的邏輯
+	match ability.get("cost", {}).get("consume", ""):
+		"ATTACK":
+			await _execute_attack_card(action, player, character)
+		"SPELL":
+			await _execute_spell_card(action, player, character)
+		_:
+			# 其他類型的卡牌行動
+			character.execute_action(action, player, game_match)
+
+
+# 執行攻擊卡牌
+func _execute_attack_card(action: Dictionary, player: Player, character) -> void:
+	var card_id = action.get("card_id")
+	var ability = action.get("ability")
+	
+	# 選擇目標
+	var target_options = targeting.find_targets(ability.get("target", {"relation": "enemy", "count": 1}), player.id)
+	var target_id = await broker.request("choose_target", target_options, {"player_id": player.id})
+	if target_id == null or target_id == "":
 		return
-	var card_id = await broker.request("choose_spell_card", spells, {"player_id": pid})
-	var card = card_db.get_card(card_id)
-	# Target selection may be requested by effect steps later
-	resolver.run(card.get("play", []), {"source_id": pid})
-	p.hand.erase(card_id)
-	p.discard.append(card_id)
-	bus.emit(&"Card:Played", {"player_id": pid, "card_id": card_id})
+	
+	# 構建行動資料
+	var action_data = {
+		"card_id": card_id,
+		"target_id": target_id
+	}
+	
+	# 由角色執行攻擊
+	character.execute_action(action, player, game_match)
+	
+	# 發起攻擊流程
+	await resolve_attack(player.id, card_id, target_id)
 
 
-func _play_attack(pid: int) -> void:
-	var p = game_match.players[pid]
-	var attacks = p.hand.filter(func(cid): return card_db.get_type(cid) == "attack")
-	if attacks.is_empty():
+# 執行法術卡牌
+func _execute_spell_card(action: Dictionary, player: Player, character) -> void:
+	var card_id = action.get("card_id")
+	var ability = action.get("ability")
+	
+	# 檢查是否需要選擇目標
+	var target_spec = ability.get("target")
+	if target_spec:
+		var target_options = targeting.find_targets(target_spec, player.id)
+		if target_options.size() > 1:
+			var target_id = await broker.request("choose_target", target_options, {"player_id": player.id})
+			if target_id == null or target_id == "":
+				return
+	
+	# 由角色執行法術
+	character.execute_action(action, player, game_match)
+
+
+# 執行整備行動
+func _execute_prepare_action(action: Dictionary, player: Player, character) -> void:
+	var action_name = action.get("name")
+	
+	# 選擇 X 值
+	var x_value = await broker.request("choose_prepare_value", [1, 2, 3], {"player_id": player.id})
+	if x_value == null:
 		return
-	var card_id = await broker.request("choose_attack_card", attacks, {"player_id": pid})
-	var card = card_db.get_card(card_id)
-	var tgt_opts = targeting.find_targets({"relation": "enemy", "count": 1}, pid)
-	var tgt = await broker.request("choose_target", tgt_opts, {"player_id": pid})
-	resolver.run(
-		[
-			{
-				"op": "attack",
-				"element": card.get("element", "neutral"),
-				"base_damage": card.get("base_damage", 1),
-				"target": {"fixed": tgt}
-			}
-		],
-		{"source_id": pid}
+	
+	# 構建行動資料
+	var action_data = {
+		"x_value": x_value
+	}
+	
+	# 由角色執行整備行動
+	character.execute_action(action, player, game_match)
+
+
+# 解析攻擊（供角色調用）
+func resolve_attack(attacker_id: int, card_id: String, target_id: int) -> void:
+	var card = card_db.get_by_code(card_id)
+	var attacker = game_match.players[attacker_id]
+	var target = game_match.players[target_id]
+	
+	# 發送攻擊事件
+	bus.emit(&"Attack:Initiated", {
+		"attacker_id": attacker_id,
+		"target_id": target_id,
+		"card_id": card_id,
+		"element": card.get("element", "NATURE"),
+		"base_damage": card.get("base_damage", 2)
+	})
+	
+	# 詢問目標是否應戰
+	var can_counter = _can_counter_attack(target, card.get("element", "NATURE"))
+	var response = await _ask_counter_response(target_id, card_id, can_counter)
+	
+	if response == "counter":
+		# 應戰攻擊
+		await _resolve_counter_attack(target_id, card_id, attacker_id)
+	elif response == "shield":
+		# 使用護盾
+		await _resolve_shield_defense(target_id)
+	elif response == "take_damage":
+		# 直接承受傷害
+		await _resolve_direct_damage(attacker_id, target_id, card)
+	else:
+		# 未命中
+		bus.emit(&"Attack:Missed", {
+			"attacker_id": attacker_id,
+			"target_id": target_id,
+			"card_id": card_id
+		})
+
+
+# 檢查是否可以應戰
+func _can_counter_attack(target: Player, attack_element: String) -> bool:
+	return target.hand.any(func(cid):
+		var card = card_db.get_by_code(cid)
+		return card.get("type") == "ATTACK" and card.get("element") == attack_element
 	)
-	p.hand.erase(card_id)
-	p.discard.append(card_id)
-	bus.emit(&"Card:Played", {"player_id": pid, "card_id": card_id})
+
+
+# 詢問應戰回應
+func _ask_counter_response(target_id: int, attack_card_id: String, can_counter: bool) -> String:
+	var options = ["take_damage"]
+	
+	if can_counter:
+		options.append("counter")
+	
+	# 檢查是否有護盾
+	var target = game_match.players[target_id]
+	if target.shield > 0:
+		options.append("shield")
+	
+	return await broker.request("choose_defense", options, {
+		"player_id": target_id,
+		"attack_card_id": attack_card_id
+	})
+
+
+# 解析應戰攻擊
+func _resolve_counter_attack(defender_id: int, attack_card_id: String, original_attacker_id: int) -> void:
+	var defender = game_match.players[defender_id]
+	var attack_card = card_db.get_by_code(attack_card_id)
+	
+	# 選擇應戰卡牌
+	var counter_cards = defender.hand.filter(func(cid):
+		var card = card_db.get_by_code(cid)
+		return card.get("type") == "ATTACK" and card.get("element") == attack_card.get("element")
+	)
+	
+	if counter_cards.is_empty():
+		return
+		
+	var counter_card_id = await broker.request("choose_counter_card", counter_cards, {
+		"player_id": defender_id
+	})
+	
+	# 選擇新的攻擊目標（不能是原攻擊者）
+	var new_targets = targeting.find_targets({"relation": "enemy", "count": 1}, defender_id)
+	new_targets = new_targets.filter(func(tid): return tid != original_attacker_id)
+	
+	if new_targets.is_empty():
+		# 沒有可攻擊的目標，跳過應戰
+		bus.emit(&"CounterAttack:Skipped", {
+			"defender_id": defender_id,
+			"reason": "no_valid_targets"
+		})
+		return
+	
+	var new_target = await broker.request("choose_counter_target", new_targets, {
+		"player_id": defender_id
+	})
+	
+	# 執行應戰攻擊
+	await resolve_attack(defender_id, counter_card_id, new_target)
+	
+	# 移除應戰卡牌
+	defender.hand.erase(counter_card_id)
+	defender.pile.append(counter_card_id)
+
+
+# 解析護盾防禦
+func _resolve_shield_defense(target_id: int) -> void:
+	var target = game_match.players[target_id]
+	target.shield = max(0, target.shield - 1)
+	
+	bus.emit(&"Defense:ShieldUsed", {
+		"player_id": target_id,
+		"remaining_shield": target.shield
+	})
+
+
+# 解析直接傷害
+func _resolve_direct_damage(attacker_id: int, target_id: int, card: Dictionary) -> void:
+	var target = game_match.players[target_id]
+	var damage = card.get("base_damage", 2)
+	
+	# 計算最終傷害（考慮護盾）
+	var final_damage = max(0, damage - target.shield)
+	target.shield = max(0, target.shield - damage)
+	
+	# 造成傷害
+	if final_damage > 0:
+		# 抽牌（受傷玩家抽等量的牌）
+		target.draw(final_damage)
+		
+		bus.emit(&"Damage:Dealt", {
+			"attacker_id": attacker_id,
+			"target_id": target_id,
+			"damage": final_damage,
+			"cards_drawn": final_damage
+		})
+	
+	bus.emit(&"Attack:Resolved", {
+		"attacker_id": attacker_id,
+		"target_id": target_id,
+		"damage": final_damage,
+		"shield_consumed": min(damage, target.shield)
+	})

@@ -1,6 +1,547 @@
-[gd_scene load_steps=2 format=3 uid="uid://dy2qi1fahd7xs"]
+[gd_scene load_steps=2 format=3 uid="uid://bqxvh8yqxqxqx"]
 
-[ext_resource type="Script" uid="uid://cjfkwxjhpx6qw" path="res://scenes/Game.gd" id="1_ibkli"]
+[ext_resource type="Script" path="res://scenes/Game.gd" id="1_0x0x0"]
 
-[node name="Game" type="Node"]
-script = ExtResource("1_ibkli")
+[node name="Game" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0x0x0")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.3, 0.4, 1)
+
+[node name="TopPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 100.0
+grow_horizontal = 2
+
+[node name="GameInfo" type="VBoxContainer" parent="TopPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TurnInfo" type="HBoxContainer" parent="TopPanel/GameInfo"]
+layout_mode = 2
+
+[node name="TurnLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+text = "回合: 1"
+custom_fonts/font_size = 18
+
+[node name="PhaseLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+offset_left = 100.0
+text = "階段: 開始"
+custom_fonts/font_size = 18
+
+[node name="CurrentPlayerLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+offset_left = 200.0
+text = "當前玩家: 玩家1"
+custom_fonts/font_size = 18
+
+[node name="MatchStateLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+offset_left = 300.0
+text = "狀態: 準備中"
+custom_fonts/font_size = 18
+
+[node name="TeamInfo" type="HBoxContainer" parent="TopPanel/GameInfo"]
+layout_mode = 2
+
+[node name="RedTeamLabel" type="Label" parent="TopPanel/GameInfo/TeamInfo"]
+layout_mode = 2
+text = "紅隊: 玩家1, 玩家2, 玩家3"
+custom_colors/font_color = Color(1, 0.5, 0.5, 1)
+custom_fonts/font_size = 16
+
+[node name="BlueTeamLabel" type="Label" parent="TopPanel/GameInfo/TeamInfo"]
+layout_mode = 2
+offset_left = 300.0
+text = "藍隊: 玩家4, 玩家5, 玩家6"
+custom_colors/font_color = Color(0.5, 0.5, 1, 1)
+custom_fonts/font_size = 16
+
+[node name="CenterArea" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 100.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerAreas" type="HBoxContainer" parent="CenterArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RedTeamArea" type="VBoxContainer" parent="CenterArea/PlayerAreas"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RedTeamTitle" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea"]
+layout_mode = 2
+text = "紅隊"
+horizontal_alignment = 1
+custom_colors/font_color = Color(1, 0.5, 0.5, 1)
+custom_fonts/font_size = 20
+
+[node name="Player1" type="Panel" parent="CenterArea/PlayerAreas/RedTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Player1Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player1Name" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info"]
+layout_mode = 2
+text = "玩家1"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player1Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info"]
+layout_mode = 2
+
+[node name="PowerLabel" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info/Player1Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info/Player1Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player1Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info/Player1Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info/Player1Cards"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 12
+
+[node name="PileCount" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player1/Player1Info/Player1Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "棄牌: 10"
+custom_fonts/font_size = 12
+
+[node name="Player2" type="Panel" parent="CenterArea/PlayerAreas/RedTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Player2Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player2Name" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info"]
+layout_mode = 2
+text = "玩家2"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player2Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info"]
+layout_mode = 2
+
+[node name="PowerLabel2" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info/Player2Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel2" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info/Player2Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player2Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount2" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info/Player2Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount2" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info/Player2Cards"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 12
+
+[node name="PileCount2" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player2/Player2Info/Player2Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "棄牌: 10"
+custom_fonts/font_size = 12
+
+[node name="Player3" type="Panel" parent="CenterArea/PlayerAreas/RedTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Player3Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player3Name" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info"]
+layout_mode = 2
+text = "玩家3"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player3Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info"]
+layout_mode = 2
+
+[node name="PowerLabel3" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info/Player3Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel3" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info/Player3Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player3Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount3" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info/Player3Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount3" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info/Player3Cards"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 12
+
+[node name="PileCount3" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea/Player3/Player3Info/Player3Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "棄牌: 10"
+custom_fonts/font_size = 12
+
+[node name="BlueTeamArea" type="VBoxContainer" parent="CenterArea/PlayerAreas"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BlueTeamTitle" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea"]
+layout_mode = 2
+text = "藍隊"
+horizontal_alignment = 1
+custom_colors/font_color = Color(0.5, 0.5, 1, 1)
+custom_fonts/font_size = 20
+
+[node name="Player4" type="Panel" parent="CenterArea/PlayerAreas/BlueTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Player4Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player4Name" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info"]
+layout_mode = 2
+text = "玩家4"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player4Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info"]
+layout_mode = 2
+
+[node name="PowerLabel4" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info/Player4Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel4" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info/Player4Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player4Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount4" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info/Player4Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount4" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info/Player4Cards"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 12
+
+[node name="PileCount4" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player4/Player4Info/Player4Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "棄牌: 10"
+custom_fonts/font_size = 12
+
+[node name="Player5" type="Panel" parent="CenterArea/PlayerAreas/BlueTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("SubResource("StyleBoxFlat_1")
+
+[node name="Player5Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player5Name" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info"]
+layout_mode = 2
+text = "玩家5"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player5Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info"]
+layout_mode = 2
+
+[node name="PowerLabel5" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info/Player5Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel5" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info/Player5Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player5Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount5" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info/Player5Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount5" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info/Player5Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 14
+
+[node name="PileCount5" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player5/Player5Info/Player5Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="Player6" type="Panel" parent="CenterArea/PlayerAreas/BlueTeamArea"]
+layout_mode = 2
+size_flags_vertical = 3
+# custom_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Player6Info" type="VBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Player6Name" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info"]
+layout_mode = 2
+text = "玩家6"
+horizontal_alignment = 1
+custom_fonts/font_size = 16
+
+[node name="Player6Stats" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info"]
+layout_mode = 2
+
+[node name="PowerLabel6" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info/Player6Stats"]
+layout_mode = 2
+text = "能量: 0"
+custom_fonts/font_size = 14
+
+[node name="ShieldLabel6" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info/Player6Stats"]
+layout_mode = 2
+offset_left = 50.0
+text = "護盾: 0"
+custom_fonts/font_size = 14
+
+[node name="Player6Cards" type="HBoxContainer" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LibraryCount6" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info/Player6Cards"]
+layout_mode = 2
+text = "牌庫: 36"
+custom_fonts/font_size = 12
+
+[node name="HandCount6" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info/Player6Cards"]
+layout_mode = 2
+offset_left = 50.0
+text = "手牌: 4"
+custom_fonts/font_size = 12
+
+[node name="PileCount6" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea/Player6/Player6Info/Player6Cards"]
+layout_mode = 2
+offset_left = 100.0
+text = "棄牌: 10"
+custom_fonts/font_size = 12
+
+[node name="BottomPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -200.0
+grow_horizontal = 2
+
+[node name="ActionArea" type="VBoxContainer" parent="BottomPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ActionButtons" type="HBoxContainer" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+
+[node name="AttackButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+text = "攻擊"
+custom_minimum_size = Vector2(100, 40)
+
+[node name="SpellButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+offset_left = 110.0
+text = "法術"
+custom_minimum_size = Vector2(100, 40)
+
+[node name="EndTurnButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+offset_left = 220.0
+text = "結束回合"
+custom_minimum_size = Vector2(100, 40)
+
+[node name="HandArea" type="HBoxContainer" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HandLabel" type="Label" parent="BottomPanel/ActionArea/HandArea"]
+layout_mode = 2
+text = "手牌:"
+custom_fonts/font_size = 16
+
+[node name="HandCards" type="HBoxContainer" parent="BottomPanel/ActionArea/HandArea"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MessagePanel" type="Panel" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MessageLabel" type="Label" parent="BottomPanel/ActionArea/MessagePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "等待遊戲開始..."
+horizontal_alignment = 1
+vertical_alignment = 1

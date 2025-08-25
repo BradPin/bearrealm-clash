@@ -27,10 +27,17 @@ var targeting: Targeting
 # Data
 var card_db: CardDB
 
+# Game state
+var match_state: Types.MatchState = Types.MatchState.SETUP
+var winner_team: Types.Team = Types.Team.RED # 預設值，實際會在遊戲結束時設定
+
 
 func _init(_bus: EventBus, _broker: DecisionBroker) -> void:
 	bus = _bus
 	broker = _broker
+	# 訂閱相關事件
+	bus.subscribe(&"Damage:Dealt", func(data): _on_damage_dealt(data))
+	bus.subscribe(&"Card:Played", func(data): _on_card_played(data))
 
 
 func run_one_full_turn() -> void:
@@ -98,6 +105,9 @@ func initialize_players_basic_decks() -> void:
 		# 初始化其他屬性
 		p.power = 0
 		p.shield = 0
+	
+	# 設置遊戲狀態
+	match_state = Types.MatchState.IN_PROGRESS
 
 func start_first_turn() -> void:
 	current_turn = 1
@@ -118,6 +128,9 @@ func _run_phase_start(_player: Player) -> void:
 func _run_phase_draw(player: Player) -> void:
 	current_phase = Types.TurnPhase.DRAW
 	player.draw(1)
+	
+	# 檢查抽牌後是否陣亡
+	_check_player_death(player)
 
 func _run_phase_action(_player: Player) -> void:
 	current_phase = Types.TurnPhase.ACTION
@@ -133,3 +146,94 @@ func _next_player() -> void:
 		current_player_idx = (current_player_idx + 1) % players.size()
 	if current_player_idx == 0:
 		current_turn += 1
+
+# --- 勝利條件與陣亡檢查 ---
+
+# 檢查玩家是否陣亡
+func _check_player_death(player: Player) -> void:
+	if player.library.is_empty():
+		_handle_player_death(player)
+
+# 處理玩家陣亡
+func _handle_player_death(player: Player) -> void:
+	# 發送陣亡事件
+	bus.emit(&"Player:Defeated", {
+		"player_id": player.id,
+		"team": player.team
+	})
+	
+	# 同陣營玩家從牌庫頂棄置5張
+	var allies = get_ally_ids(player.id)
+	for ally_id in allies:
+		var ally = players[ally_id]
+		for i in range(5):
+			if ally.library.is_empty():
+				break
+			ally.pile.append(ally.library.pop_front())
+		
+		# 檢查盟友是否也陣亡
+		_check_player_death(ally)
+	
+	# 檢查遊戲是否結束
+	_check_game_end()
+
+# 檢查遊戲是否結束
+func _check_game_end() -> void:
+	var red_team_alive = red_team_players.any(func(p): return p.library.size() > 0)
+	var blue_team_alive = blue_team_players.any(func(p): return p.library.size() > 0)
+	
+	if not red_team_alive or not blue_team_alive:
+		_end_match()
+
+# 結束對戰
+func _end_match() -> void:
+	match_state = Types.MatchState.GAME_OVER
+	
+	if red_team_players.any(func(p): return p.library.size() > 0):
+		winner_team = Types.Team.RED
+	else:
+		winner_team = Types.Team.BLUE
+	
+	bus.emit(&"Match:Ended", {
+		"winner_team": winner_team,
+		"final_turn": current_turn
+	})
+
+# --- 事件處理 ---
+
+# 處理傷害事件
+func _on_damage_dealt(data: Dictionary) -> void:
+	var target_id = data.get("target_id")
+	var target = players[target_id]
+	
+	# 檢查抽牌後是否陣亡
+	_check_player_death(target)
+
+# 處理出牌事件
+func _on_card_played(data: Dictionary) -> void:
+	# 可以在這裡添加出牌後的邏輯
+	pass
+
+# --- 遊戲狀態查詢 ---
+
+# 獲取遊戲狀態
+func get_match_state() -> Types.MatchState:
+	return match_state
+
+# 獲取勝利隊伍
+func get_winner_team() -> Types.Team:
+	return winner_team
+
+# 檢查玩家是否存活
+func is_player_alive(player_id: int) -> bool:
+	if player_id >= 0 and player_id < players.size():
+		return players[player_id].library.size() > 0
+	return false
+
+# 獲取存活玩家數量
+func get_alive_players_count() -> int:
+	var alive_count = 0
+	for player in players:
+		if player.library.size() > 0:
+			alive_count += 1
+	return alive_count
