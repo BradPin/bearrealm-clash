@@ -7,25 +7,35 @@
 	"element": "EARTH",
 	"abilities": [
 		{
-			"id": "counter_018",
+			"id": "ability_018_1",
 			"text": "((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。",
 			"when": "on_receive_attack",
 			"condition": {
-				"element": "NEUTRAL"
+				"element": "ANY"
 			},
-			"as_counter": true,
+			"can_counter": false,
 			"effects": [
 				{
-					"op": "counter",
-					"element": "NEUTRAL"
+					"op": "block_attack"
 				}
 			]
 		},
 		{
 			"id": "ability_018_2",
-			"text": "{{spell_action}} 目標+1**聖祐**。"
+			"text": "{{spell_action}} 目標+1**聖祐**。",
+			"when": "action.play.on",
+			"target": {
+				"relation": "any",
+				"count": 1
+			},
+			"effects": [
+				{
+					"op": "add_status",
+					"status": "sanctified_shield",
+					"amount": 1
+				}
+			]
 		}
 	],
-	"can_counter": true,
 	"source_row_index": 17
 }

@@ -1,16 +1,27 @@
 {
-  "card_set": "BASIC",
-  "card_code": "B-0-013",
-  "number": 13,
-  "name": "庇護術",
-  "type": "SPELL",
-  "element": "EARTH",
-  "abilities": [
-    {
-      "id": "ability_013_1",
-      "text": "{{spell_action}} 目標+2**護盾**。"
-    }
-  ],
-  "can_counter": false,
-  "source_row_index": 12
+	"card_set": "BASIC",
+	"card_code": "B-0-013",
+	"number": 13,
+	"name": "庇護術",
+	"type": "SPELL",
+	"element": "EARTH",
+	"abilities": [
+		{
+			"id": "ability_013_1",
+			"text": "{{spell_action}} 目標+2**護盾**。",
+			"when": "action.play.on",
+			"target": {
+				"relation": "any",
+				"count": 1
+			},
+			"effects": [
+				{
+					"op": "add_status",
+					"status": "shield",
+					"amount": 2
+				}
+			]
+		}
+	],
+	"source_row_index": 12
 }

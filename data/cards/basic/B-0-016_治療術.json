@@ -8,9 +8,19 @@
 	"abilities": [
 		{
 			"id": "ability_016_1",
-			"text": "{{spell_action}} 目標+2**治療**。"
+			"text": "{{spell_action}} 目標+2**治療**。",
+			"when": "action.play.on",
+			"target": {
+				"relation": "any",
+				"count": 1
+			},
+			"effects": [
+				{
+					"op": "heal",
+					"amount": 2
+				}
+			]
 		}
 	],
-	"can_counter": false,
 	"source_row_index": 15
 }

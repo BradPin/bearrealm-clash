@@ -1,49 +1,49 @@
 {
-  "card_set": "BASIC",
-  "card_code": "B-0-003",
-  "number": 3,
-  "name": "岩石斬",
-  "type": "ATTACK",
-  "element": "EARTH",
-  "base_damage": 2,
-  "abilities": [
-    {
-      "id": "atk_003",
-      "text": "{{attack_action}} 對目標進行{{earth}}主動攻擊。",
-      "when": "on_play",
-      "cost": {
-        "consume": "ATTACK"
-      },
-      "target": {
-        "relation": "enemy",
-        "count": 1
-      },
-      "effects": [
-        {
-          "op": "attack",
-          "element": "EARTH",
-          "amount": {
-            "var": "base_damage"
-          }
-        }
-      ]
-    },
-    {
-      "id": "counter_003",
-      "text": "((你受到{{earth}}攻擊時)) 應戰該攻擊。",
-      "when": "on_receive_attack",
-      "condition": {
-        "element": "EARTH"
-      },
-      "as_counter": true,
-      "effects": [
-        {
-          "op": "counter",
-          "element": "EARTH"
-        }
-      ]
-    }
-  ],
-  "can_counter": true,
-  "source_row_index": 2
+	"card_set": "BASIC",
+	"card_code": "B-0-003",
+	"number": 3,
+	"name": "岩石斬",
+	"type": "ATTACK",
+	"element": "EARTH",
+	"base_damage": 2,
+	"abilities": [
+		{
+			"id": "atk_003",
+			"text": "{{attack_action}} 對目標進行{{earth}}主動攻擊。",
+			"when": "action.play.on",
+			"cost": {
+				"consume": "ATTACK"
+			},
+			"target": {
+				"relation": "enemy",
+				"count": 1
+			},
+			"can_counter": true,
+			"effects": [
+				{
+					"op": "attack",
+					"element": "EARTH",
+					"amount": {
+						"var": "base_damage"
+					}
+				}
+			]
+		},
+		{
+			"id": "counter_003",
+			"text": "((你受到{{earth}}攻擊時)) 應戰該攻擊。",
+			"when": "on_receive_attack",
+			"condition": {
+				"element": "EARTH"
+			},
+			"can_counter": false,
+			"effects": [
+				{
+					"op": "counter",
+					"element": "EARTH"
+				}
+			]
+		}
+	],
+	"source_row_index": 2
 }

@@ -8,9 +8,23 @@
 	"abilities": [
 		{
 			"id": "ability_011_1",
-			"text": "{{spell_action}} 移除目標1-3個**負面狀態**。"
+			"text": "{{spell_action}} 移除目標1-3個**負面狀態**。",
+			"when": "action.play.on",
+			"target": {
+				"relation": "other",
+				"count": 1
+			},
+			"effects": [
+				{
+					"op": "remove_status",
+					"type": "negative",
+					"count": {
+						"min": 1,
+						"max": 3
+					}
+				}
+			]
 		}
 	],
-	"can_counter": false,
 	"source_row_index": 10
 }

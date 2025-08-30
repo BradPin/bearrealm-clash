@@ -1,34 +1,34 @@
 {
-  "card_set": "BASIC",
-  "card_code": "B-0-009",
-  "number": 9,
-  "name": "寒冰刃",
-  "type": "ATTACK",
-  "element": "WATER",
-  "base_damage": 3,
-  "abilities": [
-    {
-      "id": "atk_009",
-      "text": "{{attack_action}} 對目標進行{{water}}主動攻擊。",
-      "when": "on_play",
-      "cost": {
-        "consume": "ATTACK"
-      },
-      "target": {
-        "relation": "enemy",
-        "count": 1
-      },
-      "effects": [
-        {
-          "op": "attack",
-          "element": "WATER",
-          "amount": {
-            "var": "base_damage"
-          }
-        }
-      ]
-    }
-  ],
-  "can_counter": false,
-  "source_row_index": 8
+	"card_set": "BASIC",
+	"card_code": "B-0-009",
+	"number": 9,
+	"name": "寒冰刃",
+	"type": "ATTACK",
+	"element": "WATER",
+	"base_damage": 3,
+	"abilities": [
+		{
+			"id": "atk_009",
+			"text": "{{attack_action}} 對目標進行{{water}}主動攻擊。",
+			"when": "action.play.on",
+			"cost": {
+				"consume": "ATTACK"
+			},
+			"target": {
+				"relation": "enemy",
+				"count": 1
+			},
+			"can_counter": true,
+			"effects": [
+				{
+					"op": "attack",
+					"element": "WATER",
+					"amount": {
+						"var": "base_damage"
+					}
+				}
+			]
+		}
+	],
+	"source_row_index": 8
 }

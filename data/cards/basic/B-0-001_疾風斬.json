@@ -18,6 +18,7 @@
 				"relation": "enemy",
 				"count": 1
 			},
+			"can_counter": true,
 			"effects": [
 				{
 					"op": "attack",
@@ -35,7 +36,7 @@
 			"condition": {
 				"element": "WIND"
 			},
-			"as_counter": true,
+			"can_counter": false,
 			"effects": [
 				{
 					"op": "counter",
@@ -44,6 +45,5 @@
 			]
 		}
 	],
-	"can_counter": true,
 	"source_row_index": 0
 }

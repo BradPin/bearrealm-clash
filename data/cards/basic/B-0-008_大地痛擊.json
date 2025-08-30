@@ -1,34 +1,34 @@
 {
-  "card_set": "BASIC",
-  "card_code": "B-0-008",
-  "number": 8,
-  "name": "大地痛擊",
-  "type": "ATTACK",
-  "element": "EARTH",
-  "base_damage": 3,
-  "abilities": [
-    {
-      "id": "atk_008",
-      "text": "{{attack_action}} 對目標進行{{earth}}主動攻擊。",
-      "when": "on_play",
-      "cost": {
-        "consume": "ATTACK"
-      },
-      "target": {
-        "relation": "enemy",
-        "count": 1
-      },
-      "effects": [
-        {
-          "op": "attack",
-          "element": "EARTH",
-          "amount": {
-            "var": "base_damage"
-          }
-        }
-      ]
-    }
-  ],
-  "can_counter": false,
-  "source_row_index": 7
+	"card_set": "BASIC",
+	"card_code": "B-0-008",
+	"number": 8,
+	"name": "大地痛擊",
+	"type": "ATTACK",
+	"element": "EARTH",
+	"base_damage": 3,
+	"abilities": [
+		{
+			"id": "atk_008",
+			"text": "{{attack_action}} 對目標進行{{earth}}主動攻擊。",
+			"when": "action.play.on",
+			"cost": {
+				"consume": "ATTACK"
+			},
+			"target": {
+				"relation": "enemy",
+				"count": 1
+			},
+			"can_counter": true,
+			"effects": [
+				{
+					"op": "attack",
+					"element": "EARTH",
+					"amount": {
+						"var": "base_damage"
+					}
+				}
+			]
+		}
+	],
+	"source_row_index": 7
 }
