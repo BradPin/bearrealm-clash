@@ -1,24 +1,24 @@
 {
-  "id": "status_sanctified_shield",
-  "name": "聖祐之盾",
-  "polarity": "positive",
-  "text": "攻擊結算階段中，用來抵禦一次攻擊，且必須抵禦。",
-  "triggers": [
-    {
-      "on": "Attack:Incoming",
-      "mandatory": true,
-      "effect": [
-        {
-          "op": "block_attack"
-        },
-        {
-          "op": "remove_status",
-          "status_id": "status_sanctified_shield"
-        }
-      ]
-    }
-  ],
-  "props": {
-    "uses": 1
-  }
+	"id": "status_sanctified_shield",
+	"name": "聖祐",
+	"polarity": "positive",
+	"text": "攻擊結算階段中，用來抵禦一次攻擊，且必須抵禦。",
+	"triggers": [
+		{
+			"on": "Attack:Incoming",
+			"mandatory": true,
+			"effect": [
+				{
+					"op": "block_attack"
+				},
+				{
+					"op": "remove_status",
+					"status_id": "status_sanctified_shield"
+				}
+			]
+		}
+	],
+	"props": {
+		"uses": 1
+	}
 }

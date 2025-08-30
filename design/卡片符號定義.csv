@@ -2,4 +2,4 @@
 ((context)),表示這段 `context` 是 `技能發動條件` ，玩家可選擇是否發動，遊戲中會用特殊顏色與粗體標示。,((回合開始時))
 [[context]],表示這段 `context` 是 `技能發動條件` ，且強制發動，遊戲中會用特殊顏色與粗體標示。,[[回合開始時]]
 {{context}},表示這個 `context` 是個 icon ，會透過程式中的設定 mapping 到 icon 檔案,{{attack_action}}
-
+**name**,表示這個 `name` 是個專有名詞，會透過程式中的設定 mapping 到名字檔案,**治療**
