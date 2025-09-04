@@ -3,25 +3,6 @@
   "name": "燃燒",
   "polarity": "negative",
   "text": "每次被疊加**燃燒**之後，受到該玩家造成的魔法傷害，等同於當前**燃燒**的層數。",
-  "triggers": [
-    {
-      "on": "Status:StacksIncreased",
-      "if": {
-        "status_id": "status_burning"
-      },
-      "effect": [
-        {
-          "op": "deal_damage",
-          "element": "FIRE",
-          "amount": {
-            "var": "stacks"
-          },
-          "target": {
-            "self": true
-          },
-          "source": "applier"
-        }
-      ]
-    }
-  ]
+  "stack_limit": 10,
+  "abilities": []
 }

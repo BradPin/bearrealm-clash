@@ -1,49 +1,53 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-005",
-	"number": 5,
-	"name": "晦暗斬",
-	"type": "ATTACK",
-	"element": "DARK",
-	"base_damage": 2,
-	"abilities": [
-		{
-			"id": "atk_005",
-			"text": "{{attack_action}} 對目標進行{{dark}}主動攻擊。",
-			"when": "action.play.on",
-			"cost": {
-				"consume": "ATTACK"
-			},
-			"target": {
-				"relation": "enemy",
-				"count": 1
-			},
-			"can_counter": true,
-			"effects": [
-				{
-					"op": "attack",
-					"element": "DARK",
-					"amount": {
-						"var": "base_damage"
-					}
-				}
-			]
-		},
-		{
-			"id": "counter_005",
-			"text": "((你受到{{dark}}攻擊時)) 應戰該攻擊。",
-			"when": "on_receive_attack",
-			"condition": {
-				"element": "DARK"
-			},
-			"can_counter": false,
-			"effects": [
-				{
-					"op": "counter",
-					"element": "DARK"
-				}
-			]
-		}
-	],
-	"source_row_index": 4
+  "card_set": "BASIC",
+  "card_code": "B-0-005",
+  "number": 5,
+  "name": "晦暗斬",
+  "type": "ATTACK",
+  "element": "DARK",
+  "base_damage": 2,
+  "abilities": [
+    {
+      "id": "atk_005",
+      "text": "{{attack_action}} 對目標進行{{dark}}主動攻擊。",
+      "when": "action.play.on",
+      "cost": {
+        "consume": "ATTACK"
+      },
+      "target": {
+        "relation": "enemy",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "attack",
+          "element": "DARK",
+          "amount": {
+            "var": "base_damage"
+          },
+          "can_counter": true,
+          "can_protect": true
+        }
+      ],
+      "type": "react"
+    },
+    {
+      "id": "counter_005",
+      "text": "((你受到{{dark}}攻擊時)) 應戰該攻擊。",
+      "when": "attack.react.on",
+      "condition": {
+        "element": "DARK"
+      },
+      "effects": [
+        {
+          "op": "counter",
+          "element": "DARK",
+          "can_counter": false,
+          "can_protect": true
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 4
 }

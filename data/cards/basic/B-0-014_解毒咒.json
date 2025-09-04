@@ -1,27 +1,28 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-014",
-	"number": 14,
-	"name": "解毒咒",
-	"type": "SPELL",
-	"element": "WATER",
-	"abilities": [
-		{
-			"id": "ability_014_1",
-			"text": "{{spell_action}} 移除目標所有中毒。",
-			"when": "action.play.on",
-			"target": {
-				"relation": "any",
-				"count": 1
-			},
-			"effects": [
-				{
-					"op": "remove_status",
-					"status": "poison",
-					"count": "all"
-				}
-			]
-		}
-	],
-	"source_row_index": 13
+  "card_set": "BASIC",
+  "card_code": "B-0-014",
+  "number": 14,
+  "name": "解毒咒",
+  "type": "SPELL",
+  "element": "WATER",
+  "abilities": [
+    {
+      "id": "ability_014_1",
+      "text": "{{spell_action}} 移除目標所有中毒。",
+      "when": "action.play.on",
+      "target": {
+        "relation": "any",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "remove_status",
+          "status": "poison",
+          "count": "all"
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 13
 }

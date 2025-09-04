@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Condition JSON-Logic (Bearrealm)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      },
+      "description": "All sub-conditions must be true."
+    },
+    "any": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      },
+      "description": "At least one sub-condition must be true."
+    },
+    "not": {
+      "$ref": "#",
+      "description": "Negation of the nested condition."
+    },
+    "eq": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Strict equality comparison [left, right]."
+    },
+    "neq": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Strict inequality comparison [left, right]."
+    },
+    "gt": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "gte": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "lt": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "lte": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "in": {
+      "type": "array",
+      "minItems": 2,
+      "description": "[value, array|set] membership test."
+    },
+    "contains": {
+      "type": "array",
+      "minItems": 2,
+      "description": "[container, value] membership test."
+    },
+    "get": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Path getter, e.g., ['$context.attack.element']."
+    }
+  }
+}

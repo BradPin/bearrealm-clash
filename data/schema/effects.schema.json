@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Effects (Bearrealm)",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/attack"
+    },
+    {
+      "$ref": "#/$defs/counter"
+    },
+    {
+      "$ref": "#/$defs/add_status"
+    },
+    {
+      "$ref": "#/$defs/remove_status"
+    },
+    {
+      "$ref": "#/$defs/consume_status"
+    },
+    {
+      "$ref": "#/$defs/modify_damage_plus"
+    },
+    {
+      "$ref": "#/$defs/modify_damage_plus_per_n"
+    },
+    {
+      "$ref": "#/$defs/multiply_damage"
+    },
+    {
+      "$ref": "#/$defs/min_damage"
+    },
+    {
+      "$ref": "#/$defs/max_damage"
+    },
+    {
+      "$ref": "#/$defs/cancel_damage"
+    },
+    {
+      "$ref": "#/$defs/set_attack_outcome"
+    },
+    {
+      "$ref": "#/$defs/discard_random"
+    },
+    {
+      "$ref": "#/$defs/draw_cards"
+    }
+  ],
+  "$defs": {
+    "attack": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "attack"
+        },
+        "element": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": [
+            "number",
+            "object"
+          ],
+          "description": "Number or {{var}} reference."
+        },
+        "can_counter": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether this attack can be countered (opens attack.react)."
+        },
+        "can_protect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether protection may intervene at attack.protect."
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional label: e.g., COUNTER"
+        }
+      },
+      "required": [
+        "op",
+        "amount"
+      ]
+    },
+    "counter": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "counter"
+        },
+        "element": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": [
+            "number",
+            "object"
+          ]
+        },
+        "can_counter": {
+          "type": "boolean",
+          "default": true
+        },
+        "can_protect": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "op",
+        "amount"
+      ]
+    },
+    "add_status": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "add_status"
+        },
+        "status": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "op",
+        "status",
+        "amount"
+      ]
+    },
+    "remove_status": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "remove_status"
+        },
+        "status": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "op",
+        "status",
+        "amount"
+      ]
+    },
+    "consume_status": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "consume_status"
+        },
+        "status": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "op",
+        "status",
+        "amount"
+      ]
+    },
+    "modify_damage_plus": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "modify_damage_plus"
+        },
+        "plus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "plus"
+      ],
+      "description": "Additive modifier to damage.current."
+    },
+    "modify_damage_plus_per_n": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "modify_damage_plus_per_n"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "plus": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "n",
+        "plus"
+      ],
+      "description": "For every n stacks/units (implicit in condition), add +plus to damage.current."
+    },
+    "multiply_damage": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "multiply_damage"
+        },
+        "multiplier": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "multiplier"
+      ],
+      "description": "Multiply damage.current by multiplier."
+    },
+    "min_damage": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "min_damage"
+        },
+        "min": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "min"
+      ],
+      "description": "Clamp damage.current to be at least min."
+    },
+    "max_damage": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "max_damage"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "max"
+      ],
+      "description": "Clamp damage.current to be at most max."
+    },
+    "cancel_damage": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "cancel_damage"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "description": "Cancel the current damage instance entirely (use at damage.start.*)."
+    },
+    "set_attack_outcome": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "set_attack_outcome"
+        },
+        "hit": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "hit"
+      ]
+    },
+    "discard_random": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "discard_random"
+        },
+        "count": {
+          "type": [
+            "integer",
+            "object"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "count"
+      ]
+    },
+    "draw_cards": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "draw_cards"
+        },
+        "count": {
+          "type": [
+            "integer",
+            "object"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "count"
+      ]
+    }
+  }
+}

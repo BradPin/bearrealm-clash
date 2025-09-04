@@ -1,28 +1,28 @@
-ID,名稱,系別,攻擊/法術,攻擊力,描述,圖片
-,疾風斬,WIND,攻擊,2,"{{attack_action}} 對目標進行{{wind}}主動攻擊。
+ID,CardSet,名稱,系別,攻擊/法術,攻擊力,描述,圖片
+,BASIC,疾風斬,WIND,攻擊,2,"{{attack_action}} 對目標進行{{wind}}主動攻擊。
 ((你受到{{wind}}攻擊時)) 應戰該攻擊。",
-,火焰斬,FIRE,攻擊,2,"{{attack_action}} 對目標進行{{fire}}主動攻擊。
+,BASIC,火焰斬,FIRE,攻擊,2,"{{attack_action}} 對目標進行{{fire}}主動攻擊。
 ((你受到{{fire}}攻擊時)) 應戰該攻擊。",
-,岩石斬,EARTH,攻擊,2,"{{attack_action}} 對目標進行{{earth}}主動攻擊。
+,BASIC,岩石斬,EARTH,攻擊,2,"{{attack_action}} 對目標進行{{earth}}主動攻擊。
 ((你受到{{earth}}攻擊時)) 應戰該攻擊。",
-,流水斬,WATER,攻擊,2,"{{attack_action}} 對目標進行{{water}}主動攻擊。
+,BASIC,流水斬,WATER,攻擊,2,"{{attack_action}} 對目標進行{{water}}主動攻擊。
 ((你受到{{water}}攻擊時)) 應戰該攻擊。",
-,晦暗斬,DARK,攻擊,2,"{{attack_action}} 對目標進行{{dark}}主動攻擊。
+,BASIC,晦暗斬,DARK,攻擊,2,"{{attack_action}} 對目標進行{{dark}}主動攻擊。
 ((你受到{{dark}}攻擊時)) 應戰該攻擊。",
-,狂雷襲,WIND,攻擊,3,"{{attack_action}} 對目標進行{{wind}}主動攻擊。",
-,烈焰衝擊,FIRE,攻擊,3,"{{attack_action}} 對目標進行{{fire}}主動攻擊。",
-,大地痛擊,EARTH,攻擊,3,"{{attack_action}} 對目標進行{{earth}}主動攻擊。",
-,寒冰刃,WATER,攻擊,3,"{{attack_action}} 對目標進行{{water}}主動攻擊。",
-,暗滅,DARK,攻擊,4,"{{attack_action}} ((抽1張牌)) 對目標進行{{dark}}主動攻擊。",
-,痊癒術,WIND,法術,,{{spell_action}} 移除目標1-3個**負面狀態**。,
-,焚燒,FIRE,法術,,{{spell_action}} 目標+1**燃燒**，然後對他造成等同於他的**燃燒**層數的魔法傷害。,
-,庇護術,EARTH,法術,,{{spell_action}} 目標+2**護盾**。,
-,解毒咒,WATER,法術,,{{spell_action}} 移除目標所有中毒。,
-,施毒術,DARK,法術,,{{spell_action}} 目標+1**中毒**。,
-,治療術,WIND,法術,,{{spell_action}} 目標+2**治療**。,
-,充能術,FIRE,法術,,{{spell_action}} 目標+1**能量**。,
-,聖祐,EARTH,法術,,"((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。
+,BASIC,狂雷襲,WIND,攻擊,3,"{{attack_action}} 對目標進行{{wind}}主動攻擊。",
+,BASIC,烈焰衝擊,FIRE,攻擊,3,"{{attack_action}} 對目標進行{{fire}}主動攻擊。",
+,BASIC,大地痛擊,EARTH,攻擊,3,"{{attack_action}} 對目標進行{{earth}}主動攻擊。",
+,BASIC,寒冰刃,WATER,攻擊,3,"{{attack_action}} 對目標進行{{water}}主動攻擊。",
+,BASIC,暗滅,DARK,攻擊,4,"{{attack_action}} ((抽1張牌)) 對目標進行{{dark}}主動攻擊。",
+,BASIC,痊癒術,WIND,法術,,{{spell_action}} 移除目標1-3個**負面狀態**。,
+,BASIC,焚燒,FIRE,法術,,{{spell_action}} 目標+1**燃燒**，然後對他造成等同於他的**燃燒**層數的魔法傷害。,
+,BASIC,庇護術,EARTH,法術,,{{spell_action}} 目標+2**護盾**。,
+,BASIC,解毒咒,WATER,法術,,{{spell_action}} 移除目標所有中毒。,
+,BASIC,施毒術,DARK,法術,,{{spell_action}} 目標+1**中毒**。,
+,BASIC,治療術,WIND,法術,,{{spell_action}} 目標+2**治療**。,
+,BASIC,充能術,FIRE,法術,,{{spell_action}} 目標+1**能量**。,
+,BASIC,聖祐,EARTH,法術,,"((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。
 {{spell_action}} 目標+1**聖祐**。",
-,聖祐,WATER,法術,,"((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。
+,BASIC,聖祐,WATER,法術,,"((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。
 {{spell_action}} 目標+1**聖祐**。",
-,消除術,DARK,法術,,{{spell_action}} 移除目標1-2個**狀態**。,
+,BASIC,消除術,DARK,法術,,{{spell_action}} 移除目標1-2個**狀態**。,

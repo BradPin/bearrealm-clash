@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event Context (Bearrealm)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "parent_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "description": "The owner of the current ability/status/card."
+    },
+    "source": {
+      "type": "string",
+      "description": "The actor who caused this event."
+    },
+    "actor": {
+      "type": "string",
+      "description": "The user who is making a choice during this event (if any)."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "element": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ability": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "element": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attacker": {
+          "type": "string"
+        },
+        "defender": {
+          "type": "string"
+        },
+        "can_counter": {
+          "type": "boolean"
+        },
+        "can_protect": {
+          "type": "boolean"
+        },
+        "hit": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Originating action type: ATTACK, SPELL, etc."
+    },
+    "damage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "PHYSICAL",
+            "MAGICAL"
+          ]
+        },
+        "element": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base": {
+          "type": "number"
+        },
+        "current": {
+          "type": "number"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "stacks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "energy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "type": "integer"
+        },
+        "spend": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

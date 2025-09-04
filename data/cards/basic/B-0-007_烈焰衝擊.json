@@ -1,34 +1,36 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-007",
-	"number": 7,
-	"name": "烈焰衝擊",
-	"type": "ATTACK",
-	"element": "FIRE",
-	"base_damage": 3,
-	"abilities": [
-		{
-			"id": "atk_007",
-			"text": "{{attack_action}} 對目標進行{{fire}}主動攻擊。",
-			"when": "action.play.on",
-			"cost": {
-				"consume": "ATTACK"
-			},
-			"target": {
-				"relation": "enemy",
-				"count": 1
-			},
-			"can_counter": true,
-			"effects": [
-				{
-					"op": "attack",
-					"element": "FIRE",
-					"amount": {
-						"var": "base_damage"
-					}
-				}
-			]
-		}
-	],
-	"source_row_index": 6
+  "card_set": "BASIC",
+  "card_code": "B-0-007",
+  "number": 7,
+  "name": "烈焰衝擊",
+  "type": "ATTACK",
+  "element": "FIRE",
+  "base_damage": 3,
+  "abilities": [
+    {
+      "id": "atk_007",
+      "text": "{{attack_action}} 對目標進行{{fire}}主動攻擊。",
+      "when": "action.play.on",
+      "cost": {
+        "consume": "ATTACK"
+      },
+      "target": {
+        "relation": "enemy",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "attack",
+          "element": "FIRE",
+          "amount": {
+            "var": "base_damage"
+          },
+          "can_counter": true,
+          "can_protect": true
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 6
 }

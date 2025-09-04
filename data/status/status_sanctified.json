@@ -1,0 +1,50 @@
+{
+	"id": "status_sanctified",
+	"name": "聖祐",
+	"polarity": "positive",
+	"text": "攻擊結算階段中，用來抵禦一次攻擊，且必須抵禦。",
+	"stack_limit": 1,
+	"abilities": [
+		{
+			"id": "status_sanctified_passive",
+			"type": "passive",
+			"when": "attack.targeted.on",
+			"effects": [
+				{
+					"op": "block_attack"
+				},
+				{
+					"op": "remove_status",
+					"status_id": "status_sanctified"
+				}
+			]
+		},
+		{
+			"id": "status_sanctified__auto",
+			"type": "passive",
+			"when": "attack.protect.on",
+			"condition": {
+				"all": [
+					{
+						"eq": [
+							"$context.attack.defender",
+							"$context.owner"
+						]
+					}
+				]
+			},
+			"effects": [
+				{
+					"op": "consume_status",
+					"status": "status_sanctified",
+					"amount": 1
+				},
+				{
+					"op": "set_attack_outcome",
+					"hit": false,
+					"reason": "protected_miss"
+				}
+			]
+		}
+	]
+}

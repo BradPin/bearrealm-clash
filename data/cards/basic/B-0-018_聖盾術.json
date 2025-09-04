@@ -1,41 +1,42 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-018",
-	"number": 18,
-	"name": "聖盾術",
-	"type": "SPELL",
-	"element": "EARTH",
-	"abilities": [
-		{
-			"id": "ability_018_1",
-			"text": "((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。",
-			"when": "on_receive_attack",
-			"condition": {
-				"element": "ANY"
-			},
-			"can_counter": false,
-			"effects": [
-				{
-					"op": "block_attack"
-				}
-			]
-		},
-		{
-			"id": "ability_018_2",
-			"text": "{{spell_action}} 目標+1**聖祐**。",
-			"when": "action.play.on",
-			"target": {
-				"relation": "any",
-				"count": 1
-			},
-			"effects": [
-				{
-					"op": "add_status",
-					"status": "sanctified_shield",
-					"amount": 1
-				}
-			]
-		}
-	],
-	"source_row_index": 17
+  "card_set": "BASIC",
+  "card_code": "B-0-018",
+  "number": 18,
+  "name": "聖盾術",
+  "type": "SPELL",
+  "element": "EARTH",
+  "abilities": [
+    {
+      "id": "ability_018_1",
+      "text": "((你受到攻擊時)) 抵禦該攻擊，該攻擊視為未命中。",
+      "when": "attack.react.on",
+      "condition": {
+        "element": "ANY"
+      },
+      "effects": [
+        {
+          "op": "block_attack"
+        }
+      ],
+      "type": "react"
+    },
+    {
+      "id": "ability_018_2",
+      "text": "{{spell_action}} 目標+1**聖祐**。",
+      "when": "action.play.on",
+      "target": {
+        "relation": "any",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "add_status",
+          "status": "sanctified_shield",
+          "amount": 1
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 17
 }

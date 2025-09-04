@@ -1,22 +1,37 @@
 {
-	"id": "status_inspire",
-	"name": "鼓舞",
-	"polarity": "positive",
-	"text": "每2層鼓舞，使你攻擊造成的傷害+1。",
-	"triggers": [
-		{
-			"on": "Damage:Modify",
-			"if": {
-				"source_is_owner": true,
-				"action": "attack"
-			},
-			"effect": [
-				{
-					"op": "modify_damage_plus_per_n",
-					"n": 2,
-					"plus": 1
-				}
-			]
-		}
-	]
+  "id": "status_inspire",
+  "name": "鼓舞",
+  "polarity": "positive",
+  "text": "每2層鼓舞，使你攻擊造成的傷害+1。",
+  "stack_limit": 10,
+  "abilities": [
+    {
+      "id": "status_inspire_passive",
+      "type": "passive",
+      "when": "damage.adjust.on",
+      "condition": {
+        "all": [
+          {
+            "eq": [
+              "$context.source",
+              "$context.owner"
+            ]
+          },
+          {
+            "eq": [
+              "$context.action",
+              "ATTACK"
+            ]
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "modify_damage_plus_per_n",
+          "n": 2,
+          "plus": 1
+        }
+      ]
+    }
+  ]
 }

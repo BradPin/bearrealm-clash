@@ -1,22 +1,8 @@
 {
-  "id": "status_shield",
-  "name": "護盾",
-  "polarity": "positive",
-  "text": "傷害結算階段中必須用來抵擋傷害。",
-  "triggers": [
-    {
-      "on": "Damage:Shield",
-      "effect": [
-        {
-          "op": "consume_shield_points",
-          "max": {
-            "var": "damage"
-          }
-        }
-      ]
-    }
-  ],
-  "props": {
-    "stack_unit": "point"
-  }
+	"id": "status_shield",
+	"name": "護盾",
+	"polarity": "positive",
+	"text": "傷害結算階段中必須用來抵擋傷害。",
+	"stack_limit": 3,
+	"abilities": []
 }

@@ -1,49 +1,53 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-004",
-	"number": 4,
-	"name": "流水斬",
-	"type": "ATTACK",
-	"element": "WATER",
-	"base_damage": 2,
-	"abilities": [
-		{
-			"id": "atk_004",
-			"text": "{{attack_action}} 對目標進行{{water}}主動攻擊。",
-			"when": "action.play.on",
-			"cost": {
-				"consume": "ATTACK"
-			},
-			"target": {
-				"relation": "enemy",
-				"count": 1
-			},
-			"can_counter": true,
-			"effects": [
-				{
-					"op": "attack",
-					"element": "WATER",
-					"amount": {
-						"var": "base_damage"
-					}
-				}
-			]
-		},
-		{
-			"id": "counter_004",
-			"text": "((你受到{{water}}攻擊時)) 應戰該攻擊。",
-			"when": "on_receive_attack",
-			"condition": {
-				"element": "WATER"
-			},
-			"can_counter": false,
-			"effects": [
-				{
-					"op": "counter",
-					"element": "WATER"
-				}
-			]
-		}
-	],
-	"source_row_index": 3
+  "card_set": "BASIC",
+  "card_code": "B-0-004",
+  "number": 4,
+  "name": "流水斬",
+  "type": "ATTACK",
+  "element": "WATER",
+  "base_damage": 2,
+  "abilities": [
+    {
+      "id": "atk_004",
+      "text": "{{attack_action}} 對目標進行{{water}}主動攻擊。",
+      "when": "action.play.on",
+      "cost": {
+        "consume": "ATTACK"
+      },
+      "target": {
+        "relation": "enemy",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "attack",
+          "element": "WATER",
+          "amount": {
+            "var": "base_damage"
+          },
+          "can_counter": true,
+          "can_protect": true
+        }
+      ],
+      "type": "react"
+    },
+    {
+      "id": "counter_004",
+      "text": "((你受到{{water}}攻擊時)) 應戰該攻擊。",
+      "when": "attack.react.on",
+      "condition": {
+        "element": "WATER"
+      },
+      "effects": [
+        {
+          "op": "counter",
+          "element": "WATER",
+          "can_counter": false,
+          "can_protect": true
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 3
 }

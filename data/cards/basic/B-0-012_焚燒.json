@@ -1,35 +1,36 @@
 {
-	"card_set": "BASIC",
-	"card_code": "B-0-012",
-	"number": 12,
-	"name": "焚燒",
-	"type": "SPELL",
-	"element": "FIRE",
-	"abilities": [
-		{
-			"id": "ability_012_1",
-			"text": "{{spell_action}} 目標+1**燃燒**，然後對他造成等同於他的**燃燒**層數的魔法傷害。",
-			"when": "action.play.on",
-			"target": {
-				"relation": "any",
-				"count": 1
-			},
-			"effects": [
-				{
-					"op": "add_status",
-					"status": "burning",
-					"amount": 1
-				},
-				{
-					"op": "deal_damage",
-					"element": "FIRE",
-					"amount": {
-						"var": "target.burning.stacks"
-					},
-					"damage_type": "magical"
-				}
-			]
-		}
-	],
-	"source_row_index": 11
+  "card_set": "BASIC",
+  "card_code": "B-0-012",
+  "number": 12,
+  "name": "焚燒",
+  "type": "SPELL",
+  "element": "FIRE",
+  "abilities": [
+    {
+      "id": "ability_012_1",
+      "text": "{{spell_action}} 目標+1**燃燒**，然後對他造成等同於他的**燃燒**層數的魔法傷害。",
+      "when": "action.play.on",
+      "target": {
+        "relation": "any",
+        "count": 1
+      },
+      "effects": [
+        {
+          "op": "add_status",
+          "status": "burning",
+          "amount": 1
+        },
+        {
+          "op": "deal_damage",
+          "element": "FIRE",
+          "amount": {
+            "var": "target.burning.stacks"
+          },
+          "damage_type": "magical"
+        }
+      ],
+      "type": "react"
+    }
+  ],
+  "source_row_index": 11
 }

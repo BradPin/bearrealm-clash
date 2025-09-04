@@ -47,7 +47,8 @@
 ,受到攻擊,受到攻擊前,,attack.targeted.pre
 ,,受到攻擊時,,attack.targeted.on
 ,,受到攻擊後,,attack.targeted.post
-,(受攻擊者反應),,受攻擊者若要進行反應，在此時選取卡牌，若要應戰，則一併選取應戰目標，並插入新的**攻擊**時間軸。,
+,(受攻擊者反應),,受攻擊者若要進行反應，在此時選取卡牌，若要應戰，則一併選取應戰目標，並插入新的**攻擊**時間軸。,attack.react.on
+,(聖祐術抵禦),,受攻擊者被命中前，若有聖祐狀態，則消耗一層聖祐狀態，並判定為未命中。,attack.protect.on
 ,命中/非命中,命中/非命中前,無論是否命中，都是這個階段,attack.hit.pre
 ,,命中/非命中時,,attack.hit.on
 ,,命中/非命中後,,attack.hit.post
@@ -55,9 +56,12 @@
 ,攻擊結束,攻擊結束前,,attack.resolve.pre
 ,,攻擊結束時,,attack.resolve.on
 ,,攻擊結束後,,attack.resolve.post
-傷害,造成傷害,造成傷害前,,damage.emit.pre
-,,造成傷害時,,damage.emit.on
-,,造成傷害後,,damage.emit.post
+傷害,宣告傷害,宣告傷害前,建立本次傷害的藍本；可在此取消本次傷害、改變傷害的類型/元素、變更 source/target、分攤或複製傷害；此階段不做數值加減。,damage.start.pre
+,,宣告傷害時,鎖定本次傷害的關鍵欄位（type/element/source/target/base 等）；適合兌現「你的下一次傷害…」這類預約效果並註冊後續調整器。,damage.start.on
+,,宣告傷害後,宣告完成；通常用於登記一次性標記或戰報紀錄，不應再改變對象/元素/類型。,damage.start.post
+傷害,調整傷害,調整傷害前,僅允許為接下來的數值調整做前置檢查或排序準備；不得更動 source/target/type/element。,damage.adjust.pre
+,,調整傷害時,數值調整主窗口：對 damage.current 進行加成/減免/倍率/封頂/取整等（例：鼓舞每2層+1、易傷+2、攻擊傷害×1.5、最低造成1點）。不得更動 source/target/type/element。,damage.adjust.on
+,,調整傷害後,數值調整結束；接續走到受到傷害（damage.receive.*）與抵擋（damage.reduce）等後續階段，通常不再變動數值。,damage.adjust.post
 ,(傷害發生判定),,若傷害為0，直接結束傷害階段。,
 ,受到傷害,受到傷害前,,damage.receive.pre
 ,,受到傷害時,,damage.receive.on
@@ -80,6 +84,9 @@
 ,,棄牌時,,discard.on
 ,,(棄牌行為),將牌從手牌面朝下放到棄牌區。,
 ,,棄牌後,,discard.post
+卡牌區域轉移,,區域轉移時,各種卡牌發生區域轉移時，都會進入這個事件。,zone.move.on
+,,(區域轉移行為),實際的轉移行為。,
+,,區域轉移後,,zone.move.post
 治療,造成治療,造成治療前,實際上常見敘述會是 `+X治療`。,heal.emit.pre
 ,,造成治療時,,heal.emit.on
 ,,造成治療後,,heal.emit.post
