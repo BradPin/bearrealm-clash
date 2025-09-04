@@ -1,0 +1,133 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "match_state.schema.json",
+	"title": "MatchState",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"turn": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"current_player_idx": {
+			"type": "integer",
+			"minimum": 0
+		},
+		"phase": {
+			"type": "string",
+			"enum": [
+				"START",
+				"DRAW",
+				"ACTION",
+				"END"
+			]
+		},
+		"state": {
+			"type": "string",
+			"enum": [
+				"SETUP",
+				"IN_PROGRESS",
+				"GAME_OVER"
+			]
+		},
+		"players": {
+			"type": "array",
+			"minItems": 6,
+			"maxItems": 6,
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"name": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string",
+						"enum": [
+							"RED",
+							"BLUE"
+						]
+					},
+					"power": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"shield": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"zones": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"hand": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"library": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"pile": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"front": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"void": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": [
+							"hand",
+							"library",
+							"pile",
+							"front",
+							"void"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"team",
+					"power",
+					"shield",
+					"zones"
+				]
+			}
+		},
+		"winner_team": {
+			"type": "string",
+			"enum": [
+				"RED",
+				"BLUE"
+			],
+			"nullable": true
+		}
+	},
+	"required": [
+		"turn",
+		"current_player_idx",
+		"phase",
+		"state",
+		"players"
+	]
+}

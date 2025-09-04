@@ -1,0 +1,125 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "battle_config.schema.json",
+	"title": "BattleConfig",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"mode": {
+			"type": "string",
+			"enum": [
+				"3v3"
+			],
+			"description": "戰鬥模式（MVP 先固定 3v3）"
+		},
+		"players": {
+			"type": "array",
+			"minItems": 6,
+			"maxItems": 6,
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"name": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string",
+						"enum": [
+							"RED",
+							"BLUE"
+						]
+					},
+					"deck_spec": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"pool": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"minItems": 1,
+								"description": "可用卡池（卡片代碼）"
+							},
+							"counts": {
+								"type": "object",
+								"description": "各卡片代碼對應的數量",
+								"patternProperties": {
+									".*": {
+										"type": "integer",
+										"minimum": 0
+									}
+								},
+								"additionalProperties": false
+							},
+							"shuffle": {
+								"type": "boolean",
+								"default": true
+							}
+						},
+						"required": [
+							"pool",
+							"counts"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"team",
+					"deck_spec"
+				]
+			},
+			"description": "參與對戰的玩家列表（MVP 固定為 6 名）"
+		},
+		"rules": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"mulligan": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"discard_top": {
+							"type": "integer",
+							"minimum": 0,
+							"default": 10
+						}
+					},
+					"required": [
+						"discard_top"
+					]
+				},
+				"start_hand": {
+					"type": "integer",
+					"minimum": 0,
+					"default": 4
+				},
+				"power": {
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				},
+				"shield": {
+					"type": "integer",
+					"minimum": 0,
+					"default": 0
+				}
+			},
+			"required": [
+				"mulligan",
+				"start_hand"
+			]
+		}
+	},
+	"required": [
+		"mode",
+		"players",
+		"rules"
+	]
+}

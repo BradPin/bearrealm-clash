@@ -1,0 +1,164 @@
+[gd_scene load_steps=2 format=3 uid="uid://d0wx7enmyrm8t"]
+
+[ext_resource type="Script" uid="uid://dhmydirgqp87n" path="res://scenes/Match.gd" id="1_0x0x0"]
+
+[node name="Match" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0x0x0")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.3, 0.4, 1)
+
+[node name="TopPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 100.0
+grow_horizontal = 2
+
+[node name="GameInfo" type="VBoxContainer" parent="TopPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TurnInfo" type="HBoxContainer" parent="TopPanel/GameInfo"]
+layout_mode = 2
+
+[node name="TurnLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+text = "回合: 1"
+
+[node name="PhaseLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+text = "階段: 開始"
+
+[node name="CurrentPlayerLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+text = "當前玩家: 玩家1"
+
+[node name="MatchStateLabel" type="Label" parent="TopPanel/GameInfo/TurnInfo"]
+layout_mode = 2
+text = "狀態: 準備中"
+
+[node name="TeamInfo" type="HBoxContainer" parent="TopPanel/GameInfo"]
+layout_mode = 2
+
+[node name="RedTeamLabel" type="Label" parent="TopPanel/GameInfo/TeamInfo"]
+layout_mode = 2
+text = "紅隊: 玩家1, 玩家2, 玩家3"
+
+[node name="BlueTeamLabel" type="Label" parent="TopPanel/GameInfo/TeamInfo"]
+layout_mode = 2
+text = "藍隊: 玩家4, 玩家5, 玩家6"
+
+[node name="CenterArea" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 100.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerAreas" type="HBoxContainer" parent="CenterArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RedTeamArea" type="VBoxContainer" parent="CenterArea/PlayerAreas"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="RedTeamTitle" type="Label" parent="CenterArea/PlayerAreas/RedTeamArea"]
+layout_mode = 2
+text = "紅隊"
+horizontal_alignment = 1
+
+[node name="BlueTeamArea" type="VBoxContainer" parent="CenterArea/PlayerAreas"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BlueTeamTitle" type="Label" parent="CenterArea/PlayerAreas/BlueTeamArea"]
+layout_mode = 2
+text = "藍隊"
+horizontal_alignment = 1
+
+[node name="BottomPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -200.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ActionArea" type="VBoxContainer" parent="BottomPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ActionButtons" type="HBoxContainer" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+
+[node name="AttackButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+text = "Attack"
+
+[node name="SpellButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+text = "Spell"
+
+[node name="EndTurnButton" type="Button" parent="BottomPanel/ActionArea/ActionButtons"]
+layout_mode = 2
+text = "End Turn"
+
+[node name="HandArea" type="VBoxContainer" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+
+[node name="HandCards" type="HBoxContainer" parent="BottomPanel/ActionArea/HandArea"]
+layout_mode = 2
+
+[node name="MessagePanel" type="Panel" parent="BottomPanel/ActionArea"]
+layout_mode = 2
+
+[node name="MessageLabel" type="Label" parent="BottomPanel/ActionArea/MessagePanel"]
+layout_mode = 2
+text = "訊息區"

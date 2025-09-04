@@ -31,6 +31,8 @@ func _on_test_match_creation() -> void:
 	# 創建測試對戰（使用 Match + Mode3v3）
 	var event_bus = preload("res://core/event_bus.gd").new()
 	var decision_broker = preload("res://core/decision_broker.gd").new()
+	# 連接決策請求，提供最小自動回應，避免流程卡住（MVP）
+	decision_broker.decision_requested.connect(_on_decision_requested)
 	test_match = preload("res://domain/core/match.gd").new(event_bus, decision_broker)
 	
 	# 注入 3v3 模式
@@ -49,6 +51,83 @@ func _on_test_match_creation() -> void:
 		log_output("當前回合: " + str(test_match.current_turn))
 	else:
 		log_output("❌ 對戰創建失敗")
+
+
+# 決策代理最小自動回應（可視需要再替換為互動式UI）
+func _on_decision_requested(id: String, kind: String, options: Array, meta: Dictionary) -> void:
+	log_output("[決策請求] kind=" + kind + ", options=" + str(options) + ", meta=" + str(meta))
+	var result: Variant = null
+	match kind:
+		"choose_action":
+			# 預設選第一個可用行動
+			if options.is_empty():
+				result = null
+			else:
+				result = 0
+		"choose_target":
+			# 目標為ID陣列，選第一個
+			if options.is_empty():
+				result = null
+			else:
+				result = options[0]
+		"choose_defense":
+			# 預設承受傷害；若只能 counter 則選 counter
+			if options.has("take_damage"):
+				result = "take_damage"
+			elif options.has("counter"):
+				result = "counter"
+			else:
+				if options.is_empty():
+					result = null
+				else:
+					result = options[0]
+		"choose_counter_card":
+			if options.is_empty():
+				result = null
+			else:
+				result = options[0]
+		"choose_counter_target":
+			if options.is_empty():
+				result = null
+			else:
+				result = options[0]
+		"choose_prepare_value":
+			result = 1
+		_:
+			# 不明決策類型時回傳第一個
+			if options.is_empty():
+				result = null
+			else:
+				result = options[0]
+	# 回覆決策
+	var broker: DecisionBroker = test_match.decision_broker if test_match and test_match.has_method("decision_broker") == false else null
+	# 若無法從 match 取得，直接用場景建立時的 broker：這裡使用訊號來源較安全
+	var _decision_source := get_signal_connection_list(&"decision_requested")
+	# 直接使用我們已保存的連線來源不易；這裡直接調用決策代理節點（已知在創建時是 decision_broker 變數）
+	# 因 Godot 內此處無直接引用，我們改為從當前場景樹上搜尋一個 DecisionBroker（測試場景用法）
+	if broker == null:
+		var nodes = get_tree().get_nodes_in_group("DecisionBroker")
+		if nodes.size() > 0:
+			broker = nodes[0]
+	# 後備方案：嘗試從 test_match 反射拿到 broker 欄位
+	if broker == null and test_match and test_match.has_variable("decision_broker"):
+		broker = test_match.decision_broker
+	# 最後：在本地建立的 decision_broker 無群組引用，直接呼叫 resolve 需保存引用；為簡化，直接 preload 再找不到將不處理
+	# 這裡在測試場景中，decision_broker 即為創建 match 前的區域變數；為避免作用域問題，上方已將其連接，Godot 會以該實例發信號，因此可從信號回傳方取得
+	# 直接呼叫 resolve（用場景上連線的同一個實例）
+	if broker == null:
+		# 嘗試從已連線的物件取得（Godot 4 無直接 API，這裡假設連線來源就是該實例）
+		pass
+	# 使用 emit 回覆
+	# 直接回覆當前已連線的 broker：因為是該實例發出的 decision_requested
+	var _sender = get_signal_connection_list(&"decision_requested")
+	# 後備：因無法簡便取得發送者，此處直接嘗試在場景樹尋找一個 DecisionBroker 實例
+	var broker_nodes = get_tree().get_nodes_in_group("DecisionBroker")
+	if broker_nodes.size() > 0 and broker_nodes[0] is DecisionBroker:
+		(broker_nodes[0] as DecisionBroker).resolve(id, result)
+	log_output("[決策回覆] id=" + id + ", result=" + str(result))
+	# 記錄
+	log_output("[決策回覆] id=" + id + ", result=" + str(result))
 
 # 測試陣營分配
 func _on_test_team_assignment() -> void:

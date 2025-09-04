@@ -102,9 +102,9 @@ func _execute_action(action: Dictionary, player: Player, character) -> void:
 
 # 執行卡牌行動
 func _execute_card_action(action: Dictionary, player: Player, character) -> void:
-	var card_id = action.get("card_id")
+	var _card_id = action.get("card_id")
 	var ability = action.get("ability")
-	var card = action.get("card")
+	var _card = action.get("card")
 	
 	# 根據卡牌類型執行不同的邏輯
 	match ability.get("cost", {}).get("consume", ""):
@@ -129,7 +129,7 @@ func _execute_attack_card(action: Dictionary, player: Player, character) -> void
 		return
 	
 	# 構建行動資料
-	var action_data = {
+	var _action_data = {
 		"card_id": card_id,
 		"target_id": target_id
 	}
@@ -143,7 +143,7 @@ func _execute_attack_card(action: Dictionary, player: Player, character) -> void
 
 # 執行法術卡牌
 func _execute_spell_card(action: Dictionary, player: Player, character) -> void:
-	var card_id = action.get("card_id")
+	var _card_id = action.get("card_id")
 	var ability = action.get("ability")
 	
 	# 檢查是否需要選擇目標
@@ -161,7 +161,7 @@ func _execute_spell_card(action: Dictionary, player: Player, character) -> void:
 
 # 執行整備行動
 func _execute_prepare_action(action: Dictionary, player: Player, character) -> void:
-	var action_name = action.get("name")
+	var _action_name = action.get("name")
 	
 	# 選擇 X 值
 	var x_value = await broker.request("choose_prepare_value", [1, 2, 3], {"player_id": player.id})
@@ -169,7 +169,7 @@ func _execute_prepare_action(action: Dictionary, player: Player, character) -> v
 		return
 	
 	# 構建行動資料
-	var action_data = {
+	var _action_data = {
 		"x_value": x_value
 	}
 	
@@ -180,38 +180,51 @@ func _execute_prepare_action(action: Dictionary, player: Player, character) -> v
 # 解析攻擊（供角色調用）
 func resolve_attack(attacker_id: int, card_id: String, target_id: int) -> void:
 	var card = card_db.get_by_code(card_id)
-	var attacker = game_match.players[attacker_id]
+	var _attacker = game_match.players[attacker_id]
 	var target = game_match.players[target_id]
 	
-	# 發送攻擊事件
-	bus.emit(&"Attack:Initiated", {
-		"attacker_id": attacker_id,
+	# 攻擊宣告（dot-notation）
+	var attack_ctx = {
+		"source_id": attacker_id,
 		"target_id": target_id,
 		"card_id": card_id,
 		"element": card.get("element", "NATURE"),
 		"base_damage": card.get("base_damage", 2)
-	})
-	
-	# 詢問目標是否應戰
+	}
+	bus.emit(&"attack.declare.pre", attack_ctx)
+	bus.emit(&"attack.declare.on", attack_ctx)
+	bus.emit(&"attack.declare.post", attack_ctx)
+
+	# 被指定為目標（targeted）
+	bus.emit(&"attack.targeted.pre", attack_ctx)
+	bus.emit(&"attack.targeted.on", attack_ctx)
+	bus.emit(&"attack.targeted.post", attack_ctx)
+
+	# 受攻擊者反應窗口
+	bus.emit(&"attack.react.on", attack_ctx)
 	var can_counter = _can_counter_attack(target, card.get("element", "NATURE"))
 	var response = await _ask_counter_response(target_id, card_id, can_counter)
-	
+
 	if response == "counter":
-		# 應戰攻擊
 		await _resolve_counter_attack(target_id, card_id, attacker_id)
-	elif response == "shield":
-		# 使用護盾
-		await _resolve_shield_defense(target_id)
-	elif response == "take_damage":
-		# 直接承受傷害
-		await _resolve_direct_damage(attacker_id, target_id, card)
-	else:
-		# 未命中
-		bus.emit(&"Attack:Missed", {
-			"attacker_id": attacker_id,
-			"target_id": target_id,
-			"card_id": card_id
-		})
+		# 原攻擊時間軸到此收束
+		bus.emit(&"attack.resolve.on", attack_ctx)
+		return
+
+	# 命中/非命中（MVP：未選 counter 視為命中）
+	bus.emit(&"attack.hit.pre", attack_ctx)
+	bus.emit(&"attack.hit.on", attack_ctx)
+	bus.emit(&"attack.hit.post", attack_ctx)
+
+	# 若玩家選了 shield，仍改由 damage.reduce 統一處理（此處僅記錄保護意圖）
+	if response == "shield":
+		bus.emit(&"attack.protect.on", attack_ctx)
+
+	# 造成傷害（統一交由 DamageSystem）
+	game_match.damage_system.resolve_attack(attacker_id, target_id, String(attack_ctx.get("element")), int(attack_ctx.get("base_damage", 2)))
+
+	# 攻擊結束
+	bus.emit(&"attack.resolve.on", attack_ctx)
 
 
 # 檢查是否可以應戰

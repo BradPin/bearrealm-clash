@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/PlayerPanel.gd" id="1_m0s0h"]
+
+[node name="PlayerPanel" type="Control"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+custom_minimum_size = Vector2(320, 100)
+script = ExtResource("1_m0s0h")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="VBox"]
+layout_mode = 2
+text = "玩家名稱"
+
+[node name="Team" type="Label" parent="VBox"]
+layout_mode = 2
+text = "隊伍"
+
+[node name="Zones" type="Label" parent="VBox"]
+layout_mode = 2
+text = "牌庫: 0  手牌: 0  棄牌: 0  前場: 0"
+
+[node name="Stats" type="Label" parent="VBox"]
+layout_mode = 2
+text = "護盾: 0  能量: 0"
+
+[connection signal="ready" from="." to="." method="_ready"]
+
