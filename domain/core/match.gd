@@ -21,8 +21,8 @@ var turn_system: TurnSystem
 var action_system: ActionSystem
 var damage_system: DamageSystem
 var effect_resolver: EffectResolver
-var trigger_system: TriggerSystem
 var targeting: Targeting
+var attack_system: AttackSystem
 
 # Data
 var card_db: CardDB
@@ -35,9 +35,9 @@ var winner_team: Types.Team = Types.Team.RED # 預設值，實際會在遊戲結
 func _init(_bus: EventBus, _broker: DecisionBroker) -> void:
 	bus = _bus
 	broker = _broker
-	# 訂閱相關事件
-	bus.subscribe(&"Damage:Dealt", func(data): _on_damage_dealt(data))
-	bus.subscribe(&"Card:Played", func(data): _on_card_played(data))
+	# 訂閱相關事件（dot-notation）
+	bus.subscribe(&"damage.dealt.on", func(data): _on_damage_dealt(data))
+	bus.subscribe(&"card.play.on", func(data): _on_card_played(data))
 
 
 func run_one_full_turn() -> void:
@@ -157,7 +157,7 @@ func _check_player_death(player: Player) -> void:
 # 處理玩家陣亡
 func _handle_player_death(player: Player) -> void:
 	# 發送陣亡事件
-	bus.emit(&"Player:Defeated", {
+	bus.emit(&"player.defeated.on", {
 		"player_id": player.id,
 		"team": player.team
 	})
@@ -194,7 +194,7 @@ func _end_match() -> void:
 	else:
 		winner_team = Types.Team.BLUE
 	
-	bus.emit(&"Match:Ended", {
+	bus.emit(&"match.ended.on", {
 		"winner_team": winner_team,
 		"final_turn": current_turn
 	})
@@ -210,7 +210,7 @@ func _on_damage_dealt(data: Dictionary) -> void:
 	_check_player_death(target)
 
 # 處理出牌事件
-func _on_card_played(data: Dictionary) -> void:
+func _on_card_played(_data: Dictionary) -> void:
 	# 可以在這裡添加出牌後的邏輯
 	pass
 

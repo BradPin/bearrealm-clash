@@ -59,7 +59,7 @@
 傷害,宣告傷害,宣告傷害前,建立本次傷害的藍本；可在此取消本次傷害、改變傷害的類型/元素、變更 source/target、分攤或複製傷害；此階段不做數值加減。,damage.start.pre
 ,,宣告傷害時,鎖定本次傷害的關鍵欄位（type/element/source/target/base 等）；適合兌現「你的下一次傷害…」這類預約效果並註冊後續調整器。,damage.start.on
 ,,宣告傷害後,宣告完成；通常用於登記一次性標記或戰報紀錄，不應再改變對象/元素/類型。,damage.start.post
-傷害,調整傷害,調整傷害前,僅允許為接下來的數值調整做前置檢查或排序準備；不得更動 source/target/type/element。,damage.adjust.pre
+,調整傷害,調整傷害前,僅允許為接下來的數值調整做前置檢查或排序準備；不得更動 source/target/type/element。,damage.adjust.pre
 ,,調整傷害時,數值調整主窗口：對 damage.current 進行加成/減免/倍率/封頂/取整等（例：鼓舞每2層+1、易傷+2、攻擊傷害×1.5、最低造成1點）。不得更動 source/target/type/element。,damage.adjust.on
 ,,調整傷害後,數值調整結束；接續走到受到傷害（damage.receive.*）與抵擋（damage.reduce）等後續階段，通常不再變動數值。,damage.adjust.post
 ,(傷害發生判定),,若傷害為0，直接結束傷害階段。,

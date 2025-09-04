@@ -22,6 +22,19 @@ func subscribe(evt: StringName, cb: Callable) -> void:
 
 
 func emit(evt: StringName, payload := {}) -> void:
+	# Backward-compat aliases (temporary)
+	var alias_map := {
+		&"Card:Played": &"card.played.on",
+		&"Player:Defeated": &"player.defeated.on",
+		&"Match:Ended": &"match.ended.on",
+		&"Damage:Dealt": &"damage.dealt.on",
+		&"Attack:Resolved": &"attack.resolved",
+		&"CounterAttack:Skipped": &"counter.skipped",
+		&"Defense:ShieldUsed": &"defense.shield_used"
+	}
+	if alias_map.has(evt):
+		evt = alias_map[evt]
+
 	# Emit the signal if it exists
 	match evt:
 		"PhaseStarted":
@@ -32,7 +45,7 @@ func emit(evt: StringName, payload := {}) -> void:
 			RequestActions.emit(payload.get("player_id"))
 		"ActionsCompleted":
 			ActionsCompleted.emit(payload.get("player_id"))
-		"Card:Played":
+		"card.played.on":
 			CardPlayed.emit(payload.get("player_id"), payload.get("card_id"))
 	
 	# Also call callbacks for backward compatibility

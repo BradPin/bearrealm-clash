@@ -10,8 +10,6 @@ var timeout_config: Dictionary = {
 	"response_time": 15.0 # 應戰反應：15秒
 }
 
-const PHASES = ["START", "DRAW", "ACTION", "END"]
-
 
 func _init(_bus: EventBus, _match: Match) -> void:
 	bus = _bus
@@ -19,45 +17,50 @@ func _init(_bus: EventBus, _match: Match) -> void:
 
 
 func run_turn(pid: int) -> void:
-	_phase("START", pid)
-	_phase("DRAW", pid)
+	_phase_turn_start(pid)
+	_phase_prepare(pid)
 	await _phase_action(pid)
-	_phase("END", pid)
+	_phase_turn_end(pid)
 
 
-func _phase(phase_name: String, pid: int) -> void:
-	bus.emit(&"PhaseStarted", {"phase": phase_name, "player_id": pid})
-	if phase_name == "DRAW":
-		game_match.players[pid].draw(1)
-	bus.emit(&"PhaseEnded", {"phase": phase_name, "player_id": pid})
+func _phase_turn_start(pid: int) -> void:
+	bus.emit(&"phase.turn_start.pre", {"player_id": pid})
+	bus.emit(&"phase.turn_start.on", {"player_id": pid})
+	bus.emit(&"phase.turn_start.post", {"player_id": pid})
 
+func _phase_prepare(pid: int) -> void:
+	bus.emit(&"phase.prepare.pre", {"player_id": pid})
+	# 調整抽牌窗口（毒等在此介入）
+	bus.emit(&"phase.prepare.adjust", {"player_id": pid})
+	# 目前抽牌仍由 Match 管理；此處僅發事件
+	bus.emit(&"phase.prepare.on", {"player_id": pid})
+	bus.emit(&"phase.prepare.post", {"player_id": pid})
 
 func _phase_action(pid: int) -> void:
-	bus.emit(&"PhaseStarted", {"phase": "ACTION", "player_id": pid})
+	bus.emit(&"phase.action_start.pre", {"player_id": pid})
+	bus.emit(&"phase.action_start.on", {"player_id": pid})
+	bus.emit(&"phase.action_start.post", {"player_id": pid})
 	bus.emit(&"RequestActions", {"player_id": pid})
-	
-	# 使用本地超時配置，避免依賴外部節點
 	var timeout = timeout_config.get("action_phase", 120.0)
-	
-	# 使用超時等待
 	var action_result = await bus.wait_for_signal_with_timeout(&"ActionsCompleted", timeout)
-	
 	if action_result == null:
-		# 超時處理
 		_handle_action_timeout(pid)
 		return
-	
-	bus.emit(&"PhaseEnded", {"phase": "ACTION", "player_id": pid})
+	bus.emit(&"phase.action_end.pre", {"player_id": pid})
+	bus.emit(&"phase.action_end.on", {"player_id": pid})
+	bus.emit(&"phase.action_end.post", {"player_id": pid})
 
-# 超時處理
+func _phase_turn_end(pid: int) -> void:
+	bus.emit(&"phase.turn_end.pre", {"player_id": pid})
+	bus.emit(&"phase.turn_end.on", {"player_id": pid})
+	bus.emit(&"phase.turn_end.post", {"player_id": pid})
+
 func _handle_action_timeout(pid: int) -> void:
 	bus.emit(&"ActionTimeout", {"player_id": pid, "action_type": "action_phase"})
 	print("Action phase timed out for player: ", pid)
-	
-	# 自動恢復：跳過到結束階段
-	bus.emit(&"PhaseEnded", {"phase": "ACTION", "player_id": pid})
+	bus.emit(&"phase.action_end.on", {"player_id": pid})
+	bus.emit(&"phase.action_end.post", {"player_id": pid})
 
-# 更新超時配置（可選，用於動態調整）
 func update_timeout_config(new_config: Dictionary) -> void:
 	timeout_config.merge(new_config)
 	print("TurnSystem timeout config updated: ", timeout_config)

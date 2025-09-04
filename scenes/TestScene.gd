@@ -29,8 +29,8 @@ func _on_test_match_creation() -> void:
 	log_output("\n=== 測試對戰創建 ===")
 	
 	# 創建測試對戰（使用 Match + Mode3v3）
-	var event_bus = preload("res://core/event_bus.gd").new()
-	var decision_broker = preload("res://core/decision_broker.gd").new()
+	var event_bus = preload("res://infrastructure/events/event_bus.gd").new()
+	var decision_broker = preload("res://infrastructure/brokers/decision_broker.gd").new()
 	# 連接決策請求，提供最小自動回應，避免流程卡住（MVP）
 	decision_broker.decision_requested.connect(_on_decision_requested)
 	test_match = preload("res://domain/core/match.gd").new(event_bus, decision_broker)

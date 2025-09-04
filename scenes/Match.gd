@@ -23,6 +23,7 @@ var end_turn_button: Button
 var match_instance: Match
 var current_player_id: int = 0
 var decision_broker: DecisionBroker
+var game_service
 
 # PlayerPanel 實例管理
 var player_panels: Array = [] # Array[PlayerPanel]
@@ -55,44 +56,20 @@ func _connect_button_signals() -> void:
 		end_turn_button.pressed.connect(_on_end_turn_button_pressed)
 
 func _initialize_game() -> void:
-	var event_bus = get_node_or_null("/root/EventBus")
-	if event_bus == null:
-		var bus_inst = preload("res://core/event_bus.gd").new()
-		bus_inst.name = "EventBus"
-		get_tree().get_root().add_child(bus_inst)
-		event_bus = bus_inst
-	decision_broker = get_node_or_null("/root/DecisionBroker")
-	if decision_broker == null:
-		var broker_inst = preload("res://core/decision_broker.gd").new()
-		broker_inst.name = "DecisionBroker"
-		get_tree().get_root().add_child(broker_inst)
-		decision_broker = broker_inst
-	match_instance = Match.new(event_bus, decision_broker)
-	add_child(match_instance)
-	var mode_3v3 = preload("res://domain/modes/mode_3v3.gd").new()
-	match_instance.mode = mode_3v3
-
-	# 初始化系統與資料
-	var card_db := preload("res://data/card_db.gd").new()
-	card_db.load_all("res://data/cards")
-	var resolver := preload("res://domain/systems/effect_resolver.gd").new(event_bus, match_instance)
-	var targeting := preload("res://domain/systems/targeting.gd").new(match_instance)
-	var damage := preload("res://domain/systems/damage_system.gd").new(event_bus, match_instance)
-	var action := preload("res://domain/systems/action_system.gd").new(event_bus, decision_broker, match_instance, resolver, targeting, card_db)
-	match_instance.card_db = card_db
-	match_instance.effect_resolver = resolver
-	match_instance.targeting = targeting
-	match_instance.damage_system = damage
-	match_instance.action_system = action
-	match_instance.create_players_for_3v3()
-	match_instance.assign_teams_3v3()
-	match_instance.initialize_players_basic_decks()
-	_install_player_panels()
-	match_instance.start_first_turn()
-	_update_ui()
-	_show_message("戰鬥開始！玩家1的回合")
-	if decision_broker:
+	var composed := preload("res://application/game_composer.gd").new().compose_3v3_match()
+	var event_bus: EventBus = composed["bus"]
+	decision_broker = composed["broker"]
+	# 確保在任何流程開始前即連線決策回覆
+	if decision_broker and not decision_broker.decision_requested.is_connected(_on_decision_requested):
 		decision_broker.decision_requested.connect(_on_decision_requested)
+	match_instance = composed["match"]
+	add_child(match_instance)
+	game_service = preload("res://application/game_service.gd").new(event_bus, decision_broker, match_instance)
+	_install_player_panels()
+	game_service.start()
+	_update_ui()
+	_show_message("戰鬥開始！" + game_service.current_player_name() + "的回合")
+	# 決策連線已提前於上方建立
 	if match_instance and match_instance.bus:
 		match_instance.bus.subscribe(&"draw.on", func(_p): _update_ui())
 		match_instance.bus.subscribe(&"damage.resolved.on", func(_p): _update_ui())
@@ -217,13 +194,32 @@ func _on_attack_button_pressed() -> void:
 	var chosen_card: String = ""
 	for cid in player.hand:
 		var card := match_instance.card_db.get_by_code(cid)
-		if card.get("type", "") == "ATTACK":
+		var is_attack := false
+		if not card.is_empty():
+			var t := String(card.get("type", "")).to_upper()
+			if t == "ATTACK":
+				is_attack = true
+			else:
+				var abilities: Array = card.get("abilities", [])
+				for ab in abilities:
+					var consume := String(ab.get("cost", {}).get("consume", "")).to_upper()
+					if consume == "ATTACK":
+						is_attack = true
+						break
+		if is_attack:
 			chosen_card = cid
 			break
 	if chosen_card == "":
-		_show_message("手牌沒有可用的攻擊卡")
-		return
+		# 後備：若辨識不到攻擊卡，先使用第一張手牌測試攻擊流程（MVP）
+		if player.hand.size() > 0:
+			chosen_card = String(player.hand[0])
+			_show_message("未辨識到攻擊標記，改用第一張卡: " + chosen_card)
+		else:
+			_show_message("手牌沒有可用的攻擊卡")
+			return
 	var enemy_ids := match_instance.get_enemy_ids(attacker_id)
+	# 防呆：過濾與我同隊的（應該已由 get_enemy_ids 保證）
+	enemy_ids = enemy_ids.filter(func(i): return match_instance.players[i].team != match_instance.players[attacker_id].team)
 	if enemy_ids.is_empty():
 		_show_message("沒有可攻擊的目標")
 		return

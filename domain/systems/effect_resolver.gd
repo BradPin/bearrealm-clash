@@ -39,7 +39,7 @@ func _op_attach_status(step: Dictionary, ctx: Dictionary) -> void:
 	var status_id: String = step.get("status_id", "")
 	var props: Dictionary = step.get("props", {})
 	game_match.players[tgt].add_status(status_id, props)
-	bus.emit(&"Status:Attached", {"player_id": tgt, "status_id": status_id})
+	bus.emit(&"add_status.on", {"player_id": tgt, "status_id": status_id})
 
 
 func _op_deal_damage(step: Dictionary, ctx: Dictionary) -> void:
@@ -47,7 +47,7 @@ func _op_deal_damage(step: Dictionary, ctx: Dictionary) -> void:
 	var src = int(ctx.get("source_id"))
 	var tgt = _resolve_target(step.get("target"), ctx)
 	var element = step.get("element", "neutral")
-	game_match.damage_system.resolve_attack(src, tgt, element, amt)
+	game_match.damage_system.resolve_damage(src, tgt, element, amt)
 
 
 func _op_draw_cards(step: Dictionary, ctx: Dictionary) -> void:
