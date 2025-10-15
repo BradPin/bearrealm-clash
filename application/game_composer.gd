@@ -14,8 +14,29 @@ func _get_or_create_bus() -> EventBus:
 		bus = preload("res://infrastructure/events/event_bus.gd").new()
 		bus.name = "EventBus"
 		if root != null:
-			root.add_child(bus)
+			root.add_child.call_deferred(bus)
 	return bus
+
+func _get_or_create_logger(bus: EventBus):
+	var root = _root()
+	var logger = root.get_node_or_null("Logger") if root != null else null
+	if logger == null:
+		logger = preload("res://infrastructure/logging/logger.gd").new(bus)
+		logger.name = "Logger"
+		if root != null:
+			root.add_child.call_deferred(logger)
+	return logger
+
+func _get_or_create_announcer(bus: EventBus, logger):
+	var root = _root()
+	var announcer = root.get_node_or_null("Announcer") if root != null else null
+	if announcer == null:
+		announcer = preload("res://application/announcer.gd").new(bus, logger)
+		announcer.name = "Announcer"
+		if root != null:
+			root.add_child.call_deferred(announcer)
+		announcer.call_deferred("start")
+	return announcer
 
 func _get_or_create_broker() -> DecisionBroker:
 	var root = _root()
@@ -24,11 +45,14 @@ func _get_or_create_broker() -> DecisionBroker:
 		broker = preload("res://infrastructure/brokers/decision_broker.gd").new()
 		broker.name = "DecisionBroker"
 		if root != null:
-			root.add_child(broker)
+			root.add_child.call_deferred(broker)
 	return broker
+
 
 func compose_3v3_match() -> Dictionary:
 	var bus: EventBus = _get_or_create_bus()
+	var logger = _get_or_create_logger(bus)
+	var announcer = _get_or_create_announcer(bus, logger)
 	var broker: DecisionBroker = _get_or_create_broker()
 	var match_instance: Match = Match.new(bus, broker)
 	# attach into scene tree only by caller (UI) to control ownership
@@ -61,6 +85,8 @@ func compose_3v3_match() -> Dictionary:
 	match_instance.initialize_players_basic_decks()
 	return {
 		"bus": bus,
+		"logger": logger,
+		"announcer": announcer,
 		"broker": broker,
 		"match": match_instance
 	}
