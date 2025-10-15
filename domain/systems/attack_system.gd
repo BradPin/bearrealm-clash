@@ -16,6 +16,40 @@ func _init(_bus: EventBus, _match: Match, _damage: DamageSystem, _targeting: Tar
 	card_db = _card_db
 	broker = _broker
 
+
+# === 出牌並執行攻擊（完整流程，包含卡牌區域轉移）===
+func play_attack_card(attacker_id: int, card_id: String, target_id: int) -> void:
+	var attacker = game_match.players[attacker_id]
+	
+	# 1. 出牌前事件
+	var play_ctx = {
+		"player_id": attacker_id,
+		"card_id": card_id,
+		"action_type": "attack",
+		"target_id": target_id
+	}
+	bus.emit(&"card.play.pre", play_ctx)
+	
+	# 2. 出牌動作：手牌 → 施法區
+	if not attacker.play_card_to_casting(card_id):
+		push_error("[AttackSystem] 無法將卡牌移至施法區: %s" % card_id)
+		return
+	
+	# 3. 出牌時事件
+	bus.emit(&"card.play.on", play_ctx)
+	
+	# 4. 發動攻擊行動（插入攻擊時間軸）
+	perform_attack(attacker_id, card_id, target_id)
+	
+	# 5. 棄牌動作：施法區 → 棄牌區
+	if not attacker.discard_from_casting(card_id):
+		push_error("[AttackSystem] 無法將卡牌從施法區棄置: %s" % card_id)
+	
+	# 6. 出牌後事件
+	bus.emit(&"card.play.post", play_ctx)
+
+
+# === 執行攻擊（僅攻擊階段，不處理卡牌區域轉移）===
 func perform_attack(attacker_id: int, card_id: String, target_id: int) -> void:
 	var card = card_db.get_by_code(card_id)
 	var _target = game_match.players[target_id]

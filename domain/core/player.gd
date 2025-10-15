@@ -13,8 +13,10 @@ var shield: int = 0 # 護盾，上限3
 # 牌組管理（區域）
 var library: Array[String] = [] # 牌庫（抽完會死掉的36張牌）
 var hand: Array[String] = [] # 手牌區
+var casting: Array[String] = [] # 施法區（出牌時的暫時區域）
 var pile: Array[String] = [] # 棄牌堆（pile）
 var front: Array[String] = [] # 前場區（放置持續/面前的牌）
+var void_zone: Array[String] = [] # 虛無區（被移除遊戲的牌）
 
 # 狀態效果
 var statuses: Array[Dictionary] = [] # each: {id:String, props:Dictionary}
@@ -56,6 +58,78 @@ func draw(n: int) -> void:
 		_register_card_abilities(card_code)
 	# 事件：draw.post（抽牌結束）
 	bus.emit(&"draw.post", {"player_id": id, "count": n})
+
+
+# === 卡牌區域轉移方法 ===
+
+# 出牌：手牌 → 施法區
+func play_card_to_casting(card_id: String) -> bool:
+	if not _require_infra("play_card_to_casting"):
+		return false
+	var index = hand.find(card_id)
+	if index == -1:
+		push_error("[Player %d] 嘗試打出不在手牌中的卡: %s" % [id, card_id])
+		return false
+	# 移除手牌技能訂閱
+	on_hand_card_removed(card_id)
+	# 移動卡牌
+	hand.remove_at(index)
+	casting.append(card_id)
+	# 發送區域轉移事件
+	if bus:
+		bus.emit(&"zone.move.on", {
+			"player_id": id,
+			"card_id": card_id,
+			"from": "hand",
+			"to": "casting"
+		})
+	return true
+
+
+# 棄牌：施法區 → 棄牌區
+func discard_from_casting(card_id: String) -> bool:
+	if not _require_infra("discard_from_casting"):
+		return false
+	var index = casting.find(card_id)
+	if index == -1:
+		push_error("[Player %d] 嘗試從施法區棄牌，但卡不在施法區: %s" % [id, card_id])
+		return false
+	# 移動卡牌（面朝下置於棄牌區頂部）
+	casting.remove_at(index)
+	pile.append(card_id)
+	# 發送區域轉移事件
+	if bus:
+		bus.emit(&"zone.move.on", {
+			"player_id": id,
+			"card_id": card_id,
+			"from": "casting",
+			"to": "pile"
+		})
+	return true
+
+
+# 棄牌：手牌 → 棄牌區
+func discard_from_hand(card_id: String) -> bool:
+	if not _require_infra("discard_from_hand"):
+		return false
+	var index = hand.find(card_id)
+	if index == -1:
+		push_error("[Player %d] 嘗試從手牌棄牌，但卡不在手牌: %s" % [id, card_id])
+		return false
+	# 移除手牌技能訂閱
+	on_hand_card_removed(card_id)
+	# 移動卡牌
+	hand.remove_at(index)
+	pile.append(card_id)
+	# 發送區域轉移事件
+	if bus:
+		bus.emit(&"zone.move.on", {
+			"player_id": id,
+			"card_id": card_id,
+			"from": "hand",
+			"to": "pile"
+		})
+	return true
 
 
 func add_status(status_id: String, props := {}, stacks: int = 1) -> void:

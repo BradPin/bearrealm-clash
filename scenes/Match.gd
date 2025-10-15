@@ -224,7 +224,10 @@ func _on_attack_button_pressed() -> void:
 		_show_message("沒有可攻擊的目標")
 		return
 	var target_id := enemy_ids[0]
-	await match_instance.action_system.resolve_attack(attacker_id, chosen_card, target_id)
+	if match_instance.attack_system != null:
+		match_instance.attack_system.play_attack_card(attacker_id, chosen_card, target_id)
+	else:
+		push_error("AttackSystem not initialized")
 	_update_ui()
 
 func _on_spell_button_pressed() -> void:
